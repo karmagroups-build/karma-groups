@@ -1,0 +1,353 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { useGsap } from "@/lib/useGsap";
+import { useLenis } from "./SmoothScroll";
+import { KarmaMark } from "@/components/brand/KarmaMark";
+import { SolarIcon } from "@/components/ui/Icon";
+import { navigation, site } from "@/content/site";
+import { cx, pad2 } from "@/lib/utils";
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  const navbar = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const openTl = useRef<gsap.core.Timeline | null>(null);
+  const logoTl = useRef<gsap.core.Timeline | null>(null);
+  const logoIdle = useRef(true);
+  const pathname = usePathname();
+  const lenisRef = useLenis();
+
+  const toggle = useCallback(() => setOpen((v) => !v), []);
+
+  /* Close on route change, adjusted during render rather than in an effect so
+     the menu is never briefly open on the new page. */
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  /* Escape closes the menu. */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  /* ---- Build the open/close timeline and the logo hover loop once. ---- */
+  useGsap(
+    () => {
+      const menuNode = menu.current;
+      const navNode = navbar.current;
+      if (!menuNode || !navNode) return;
+
+      const panel = menuNode.querySelector<HTMLElement>(".js-menu-panel");
+      const links = menuNode.querySelectorAll<HTMLElement>(".js-menu-link");
+      const infos = menuNode.querySelectorAll<HTMLElement>(".js-menu-info");
+      const logo = navNode.querySelector<SVGSVGElement>(".js-logo svg");
+      const ks = navNode.querySelectorAll<SVGPathElement>(".js-logo .js-k-left, .js-logo .js-k-right");
+      if (!panel) return;
+
+      gsap.set(ks, { transformOrigin: "50% 50%" });
+
+      logoTl.current = gsap
+        .timeline({ paused: true, repeat: -1 })
+        .to(ks, { scale: 0, stagger: { amount: 0.06 }, duration: 0.45, ease: "power2.inOut" }, 0)
+        .to(ks, { scale: 1, stagger: { amount: 0.06 }, duration: 0.45, ease: "power2.inOut" }, 0.45)
+        .to(logo, { rotation: 180, duration: 0.9, ease: "power2.inOut" }, 0)
+        .addLabel("rotated", 0.9);
+
+      openTl.current = gsap
+        .timeline({ paused: true })
+        .fromTo(
+          menuNode,
+          { pointerEvents: "none", autoAlpha: 0 },
+          { pointerEvents: "auto", autoAlpha: 1, duration: 0.05 },
+        )
+        .fromTo(
+          panel,
+          { scale: 0 },
+          { scale: 1, duration: 0.8, ease: "power4.inOut" },
+        )
+        .fromTo(
+          infos,
+          { yPercent: 105 },
+          {
+            yPercent: 0,
+            duration: 0.8,
+            ease: "power4.out",
+            stagger: { amount: 0.06, from: "end" },
+          },
+          "-=0.55",
+        )
+        .fromTo(
+          links,
+          { yPercent: 105 },
+          {
+            yPercent: 0,
+            duration: 0.8,
+            ease: "power4.out",
+            stagger: { amount: 0.06, from: "end" },
+          },
+          "-=0.75",
+        );
+
+      /* Sections on a light surface flip the navbar to ink. */
+      const triggers = gsap.utils
+        .toArray<HTMLElement>("[data-navbar-theme='light']")
+        .map((el) =>
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top top+=72",
+            end: "bottom top+=72",
+            onToggle: ({ isActive }) =>
+              navNode.classList.toggle("is-on-light", isActive),
+          }),
+        );
+
+      return () => {
+        triggers.forEach((t) => t.kill());
+        openTl.current?.kill();
+        logoTl.current?.kill();
+      };
+    },
+    [],
+    menu,
+  );
+
+  /* ---- Play / reverse on state, and lock the scroll while open. ---- */
+  useEffect(() => {
+    const tl = openTl.current;
+    if (!tl) return;
+    if (open) {
+      tl.play();
+      document.body.classList.add("is-menu-open");
+      lenisRef.current?.stop();
+    } else {
+      tl.reverse();
+      document.body.classList.remove("is-menu-open");
+      lenisRef.current?.start();
+    }
+  }, [open, lenisRef]);
+
+  /* ---- Hide on scroll down, reveal on scroll up. ---- */
+  useEffect(() => {
+    const node = navbar.current;
+    if (!node || prefersReducedMotion()) return;
+    let last = window.scrollY;
+    let hidden = false;
+
+    const tick = () => {
+      const y = window.scrollY;
+      const dir = y > last ? 1 : y < last ? -1 : 0;
+      last = y;
+      if (open) return;
+      if (y < 80 && hidden) {
+        hidden = false;
+        gsap.to(node, { yPercent: 0, duration: 0.4, ease: "power3.out" });
+        return;
+      }
+      if (dir === 1 && y >= 80 && !hidden) {
+        hidden = true;
+        gsap.to(node, { yPercent: -140, duration: 0.4, ease: "power3.in" });
+      } else if (dir === -1 && hidden) {
+        hidden = false;
+        gsap.to(node, { yPercent: 0, duration: 0.4, ease: "power3.out" });
+      }
+    };
+
+    gsap.ticker.add(tick);
+    return () => {
+      gsap.ticker.remove(tick);
+    };
+  }, [open]);
+
+  const onLogoEnter = () => {
+    if (prefersReducedMotion()) return;
+    if (logoTl.current && logoIdle.current) {
+      logoIdle.current = false;
+      logoTl.current.play();
+    }
+  };
+
+  const onLogoLeave = () => {
+    const tl = logoTl.current;
+    if (!tl || logoIdle.current) return;
+    tl.pause();
+    tl.tweenTo("rotated", {
+      duration: 0.7,
+      ease: "none",
+      onComplete: () => {
+        tl.progress(0).pause();
+        logoIdle.current = true;
+      },
+    });
+  };
+
+  return (
+    <>
+      <header
+        ref={navbar}
+        className={cx(
+          "fixed inset-x-0 top-0 text-white",
+          "[&.is-on-light]:text-black",
+        )}
+        style={{ zIndex: "var(--z-nav)" }}
+      >
+        <div className="shell flex items-center justify-between py-5 md:py-6">
+          <Link
+            href="/"
+            className="js-logo -m-2 block p-2"
+            aria-label={`${site.brand} — home`}
+            onMouseEnter={onLogoEnter}
+            onMouseLeave={onLogoLeave}
+          >
+            <KarmaMark className="h-6 w-auto md:h-7" title={`${site.brand} home`} />
+          </Link>
+
+          <div className="flex items-center gap-4">
+            <Link
+              href={site.cta.primary.href}
+              className="t-label hidden rounded-full border border-current/35 px-4 py-2.5 transition-colors duration-300 hover:bg-white hover:text-black md:inline-block [.is-on-light_&]:hover:bg-black [.is-on-light_&]:hover:text-white"
+            >
+              {site.cta.primary.label}
+            </Link>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                toggle();
+                e.currentTarget.blur();
+              }}
+              aria-expanded={open}
+              aria-controls="navmenu"
+              className="group flex items-center gap-3"
+            >
+              <span className="t-label hidden sm:inline">{open ? "Close" : "Menu"}</span>
+              <span className="relative grid size-10 place-items-center rounded-sm border border-current/35 transition-colors duration-300 group-hover:border-current">
+                <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+                <span aria-hidden="true" className="relative block h-3 w-4">
+                  <span
+                    className={cx(
+                      "absolute left-0 block h-px w-full bg-current transition-all duration-300",
+                      open ? "top-1/2 rotate-45" : "top-0",
+                    )}
+                  />
+                  <span
+                    className={cx(
+                      "absolute left-0 top-1/2 block h-px bg-current transition-all duration-300",
+                      open ? "w-0 opacity-0" : "w-2/3 opacity-100",
+                    )}
+                  />
+                  <span
+                    className={cx(
+                      "absolute left-0 block h-px w-full bg-current transition-all duration-300",
+                      open ? "top-1/2 -rotate-45" : "top-full",
+                    )}
+                  />
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Scrim: click anywhere outside to close. */}
+      <button
+        type="button"
+        tabIndex={open ? 0 : -1}
+        aria-hidden={!open}
+        onClick={() => setOpen(false)}
+        className={cx(
+          "fixed inset-0 bg-black/55 backdrop-blur-[7px] transition-opacity duration-300",
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+        )}
+        style={{ zIndex: "calc(var(--z-menu) - 1)" }}
+      >
+        <span className="sr-only">Close menu</span>
+      </button>
+
+      <div
+        ref={menu}
+        id="navmenu"
+        className="invisible fixed right-[max(3.125%-28px,16px)] top-5 w-[min(84vw,30rem)] opacity-0 md:top-6"
+        style={{ zIndex: "var(--z-menu)" }}
+        inert={!open}
+      >
+        <nav
+          aria-label="Main menu"
+          className="js-menu-panel origin-top-right rounded-[5px] border border-dashed border-mid/60 bg-white p-[var(--gutter)] text-black"
+        >
+          <ul className="mb-12 mt-16 md:mt-20">
+            {navigation.map((item, i) => (
+              <li key={item.id} className="relative mb-2 overflow-hidden last:mb-0">
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="js-menu-link group relative flex w-full items-center py-2 pl-3 pr-10"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 z-[1] origin-left scale-x-0 bg-black transition-transform duration-[640ms] [transition-timing-function:var(--ease-power4)] group-hover:scale-x-100"
+                  />
+                  <span className="t-label relative z-[2] w-12 opacity-50 transition-[color,opacity] duration-300 group-hover:text-white group-hover:opacity-100">
+                    {pad2(i + 1)}
+                  </span>
+                  <span className="t-xl relative z-[2] opacity-70 transition-[color,opacity] duration-300 group-hover:text-white group-hover:opacity-100">
+                    {item.label}
+                  </span>
+                  <span className="pointer-events-none absolute right-3 top-1/2 z-[2] -translate-y-1/2 overflow-hidden">
+                    <span className="block translate-x-[130%] text-white transition-transform duration-[340ms] [transition-timing-function:var(--ease-power4)] group-hover:translate-x-0">
+                      <SolarIcon name="alt-arrow-right-linear" size={22} />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-col gap-5">
+            <MenuInfo label="Project enquiries" value={site.contacts.general} href={`mailto:${site.contacts.general}`} />
+            <MenuInfo label="Partnerships" value={site.contacts.partnership} href={`mailto:${site.contacts.partnership}`} />
+            <MenuInfo label="LinkedIn" value="karma-groups" href={site.contacts.linkedin} external />
+          </div>
+        </nav>
+      </div>
+    </>
+  );
+}
+
+function MenuInfo({
+  label,
+  value,
+  href,
+  external,
+}: {
+  label: string;
+  value: string;
+  href: string;
+  external?: boolean;
+}) {
+  return (
+    <div className="relative overflow-hidden">
+      <div className="js-menu-info">
+        <span className="block text-[13px] font-light leading-none">{label}</span>
+        <a
+          href={href}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="t-label-sm mt-1.5 inline-flex items-center gap-1.5 opacity-50 transition-opacity duration-300 hover:opacity-100"
+        >
+          {value}
+          {external && <SolarIcon name="arrow-right-up-linear" size={12} />}
+        </a>
+      </div>
+    </div>
+  );
+}
