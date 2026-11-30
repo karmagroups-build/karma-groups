@@ -13,11 +13,7 @@ export const metadata: Metadata = {
 export default function AccessibilityPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Accessibility"
-        title="Built to be used, not only looked at."
-        lede="We target WCAG 2.2 AA. Here is what that means on this site, and what to do if we have missed something."
-      />
+      <PageHeader title="Built to be used, not only looked at." />
 
       <section className="relative z-10 bg-black pb-28">
         <div className="shell">

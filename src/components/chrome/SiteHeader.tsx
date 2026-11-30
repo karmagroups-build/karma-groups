@@ -196,8 +196,10 @@ export function SiteHeader() {
       <header
         ref={navbar}
         className={cx(
-          "fixed inset-x-0 top-0 text-white",
-          "[&.is-on-light]:text-black",
+          "fixed inset-x-0 top-0",
+          // The open menu is a white panel directly under the header, so the
+          // controls have to become ink or they vanish into it.
+          open ? "text-black" : "text-white [&.is-on-light]:text-black",
         )}
         style={{ zIndex: "var(--z-nav)" }}
       >
@@ -215,7 +217,10 @@ export function SiteHeader() {
           <div className="flex items-center gap-4">
             <Link
               href={site.cta.primary.href}
-              className="t-label hidden rounded-full border border-current/35 px-4 py-2.5 transition-colors duration-300 hover:bg-white hover:text-black md:inline-block [.is-on-light_&]:hover:bg-black [.is-on-light_&]:hover:text-white"
+              className={cx(
+                "t-label rounded-full border border-current/35 px-4 py-2.5 transition-all duration-300 hover:bg-white hover:text-black md:inline-block [.is-on-light_&]:hover:bg-black [.is-on-light_&]:hover:text-white",
+                open ? "pointer-events-none hidden opacity-0" : "hidden md:inline-block",
+              )}
             >
               {site.cta.primary.label}
             </Link>
@@ -228,9 +233,8 @@ export function SiteHeader() {
               }}
               aria-expanded={open}
               aria-controls="navmenu"
-              className="group flex items-center gap-3"
+              className="group flex items-center"
             >
-              <span className="t-label hidden sm:inline">{open ? "Close" : "Menu"}</span>
               <span className="relative grid size-10 place-items-center rounded-sm border border-current/35 transition-colors duration-300 group-hover:border-current">
                 <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
                 <span aria-hidden="true" className="relative block h-3 w-4">
@@ -313,10 +317,10 @@ export function SiteHeader() {
             ))}
           </ul>
 
-          <div className="flex flex-col gap-5">
-            <MenuInfo label="Project enquiries" value={site.contacts.general} href={`mailto:${site.contacts.general}`} />
-            <MenuInfo label="Partnerships" value={site.contacts.partnership} href={`mailto:${site.contacts.partnership}`} />
-            <MenuInfo label="LinkedIn" value="karma-groups" href={site.contacts.linkedin} external />
+          <div className="flex flex-col gap-3 border-t border-black/15 pt-8">
+            <MenuInfo value={site.contacts.general} href={`mailto:${site.contacts.general}`} />
+            <MenuInfo value={site.contacts.partnership} href={`mailto:${site.contacts.partnership}`} />
+            <MenuInfo value="LinkedIn" href={site.contacts.linkedin} external />
           </div>
         </nav>
       </div>
@@ -325,29 +329,24 @@ export function SiteHeader() {
 }
 
 function MenuInfo({
-  label,
   value,
   href,
   external,
 }: {
-  label: string;
   value: string;
   href: string;
   external?: boolean;
 }) {
   return (
     <div className="relative overflow-hidden">
-      <div className="js-menu-info">
-        <span className="block text-[13px] font-light leading-none">{label}</span>
-        <a
-          href={href}
-          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="t-label-sm mt-1.5 inline-flex items-center gap-1.5 opacity-50 transition-opacity duration-300 hover:opacity-100"
-        >
-          {value}
-          {external && <SolarIcon name="arrow-right-up-linear" size={12} />}
-        </a>
-      </div>
+      <a
+        href={href}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className="js-menu-info t-lg inline-flex items-center gap-2 opacity-60 underline-offset-4 transition-opacity duration-300 hover:opacity-100 hover:underline"
+      >
+        {value}
+        {external && <SolarIcon name="arrow-right-up-linear" size={15} />}
+      </a>
     </div>
   );
 }

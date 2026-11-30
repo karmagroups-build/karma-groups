@@ -1,21 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "@/lib/utils";
 
-export function Eyebrow({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <p className={cx("t-label flex items-center gap-2.5 text-mid", className)}>
-      <span aria-hidden="true" className="block size-1.5 bg-current" />
-      {children}
-    </p>
-  );
-}
-
 /** Status language is fixed by PRD 7.1; this only styles it. */
 export function StatusTag({
   children,
@@ -45,20 +30,3 @@ export function Rule({ className }: { className?: string }) {
   );
 }
 
-/** Number + label pair used for section indexes. */
-export function IndexLabel({
-  index,
-  label,
-  className,
-}: {
-  index: string;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <div className={cx("t-label flex items-baseline gap-3 text-mid", className)}>
-      <span className="tabular-nums">[{index}]</span>
-      <span>{label}</span>
-    </div>
-  );
-}

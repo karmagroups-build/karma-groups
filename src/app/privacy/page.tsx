@@ -14,11 +14,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Privacy"
-        title="What we collect, and why."
-        lede="This notice covers the two inquiry forms on this site. It is written to be read, not to be survived."
-      />
+      <PageHeader title="What we collect, and why." />
 
       <section className="relative z-10 bg-black pb-28">
         <div className="shell">

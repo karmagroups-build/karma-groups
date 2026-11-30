@@ -1,30 +1,27 @@
 import type { ReactNode } from "react";
-import { Eyebrow } from "@/components/ui/Primitives";
 import { SplitReveal } from "@/components/fx/SplitReveal";
 import { InteractiveGrid } from "@/components/fx/InteractiveGrid";
+import { MarkLattice } from "@/components/fx/MarkLattice";
 import { Noise } from "@/components/fx/Noise";
 
+/** One headline, one optional action. Nothing above the title. */
 export function PageHeader({
-  eyebrow,
   title,
-  lede,
   children,
 }: {
-  eyebrow: string;
   title: string;
-  lede: string;
   children?: ReactNode;
 }) {
   return (
-    <header className="relative isolate overflow-hidden bg-black pb-20 pt-36 md:pb-28 md:pt-44">
-      <InteractiveGrid variant="dark" className="opacity-50" />
+    <header className="relative isolate overflow-hidden bg-black pb-24 pt-44 md:pb-32 md:pt-52">
+      <InteractiveGrid variant="dark" className="opacity-45" />
       <Noise opacity={0.04} />
+      <MarkLattice className="absolute right-[-18%] top-1/2 h-[150%] w-[70vw] -translate-y-1/2 text-white/60 md:right-[-8%] md:w-[42vw]" />
+
       <div className="shell relative z-10">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <SplitReveal as="h1" className="t-display mt-8 max-w-[15ch] text-balance">
+        <SplitReveal as="h1" className="t-display max-w-[14ch] text-balance">
           {title}
         </SplitReveal>
-        <p className="t-lg mt-10 max-w-2xl text-light">{lede}</p>
         {children && <div className="mt-12">{children}</div>}
       </div>
     </header>

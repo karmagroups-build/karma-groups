@@ -10,7 +10,6 @@
     "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
-    "@iconify/react": "^6.0.4",
     "gsap": "^3.15.1",
     "lenis": "^1.3.29",
     "next": "16.4.6",
@@ -32,5 +31,5 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
-  "description": "The public website for KARMA Groups \u2014 a technology agency and product studio."
+  "description": "The public website for KARMA Groups — a technology agency and product studio."
 }

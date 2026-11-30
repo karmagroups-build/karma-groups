@@ -1,16 +1,13 @@
 import { SplitReveal, Rise } from "@/components/fx/SplitReveal";
-import { Eyebrow } from "@/components/ui/Primitives";
 import { ButtonLink } from "@/components/ui/Button";
-import { SolarIcon } from "@/components/ui/Icon";
 import { featuredTeam, team, consentedTeam, initials } from "@/content/people";
-import { beats } from "@/content/home";
 
 /**
  * Beat 07 — People.
  *
- * A four-person grid drawn from the internal register. Nobody is published
- * until they approve their name, role and photo in writing, so the cards fall
- * back to initials compositions. No stock faces, no invented profiles.
+ * Four from the internal register. Nobody is published until they approve
+ * their name and photo in writing, so these are initials compositions rather
+ * than stock faces or invented profiles.
  */
 export function People() {
   const awaiting = team.length - consentedTeam.length;
@@ -18,17 +15,11 @@ export function People() {
   return (
     <section id="people" className="relative z-10 bg-black py-28 md:py-36">
       <div className="shell">
-        <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <Eyebrow>{beats.people.eyebrow}</Eyebrow>
-            <SplitReveal as="h2" className="t-2xl mt-8 max-w-[18ch] text-balance">
-              {beats.people.headline}
-            </SplitReveal>
-          </div>
-          <p className="t-md max-w-md text-light">{beats.people.supporting}</p>
-        </div>
+        <SplitReveal as="h2" className="t-2xl max-w-[16ch] text-balance">
+          Made by people who care about the outcome.
+        </SplitReveal>
 
-        <ul className="mt-16 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-20 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
           {featuredTeam.map((member) => (
             <Rise key={member.name} className="bg-black">
               <article className="flex h-full flex-col">
@@ -51,25 +42,16 @@ export function People() {
                     </div>
                   )}
                 </div>
-                <div className="p-6">
-                  <h3 className="t-lg">{member.consent ? member.name : member.role}</h3>
-                  <p className="t-label mt-2 text-mid">
-                    {member.consent ? member.role : member.team}
-                  </p>
-                </div>
+                <h3 className="t-lg p-6">{member.consent ? member.name : member.role}</h3>
               </article>
             </Rise>
           ))}
         </ul>
 
-        <div className="mt-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <p className="t-md flex max-w-2xl items-start gap-3 text-light">
-            <SolarIcon name="info-circle-linear" size={18} className="mt-1 text-mid" />
-            <span>
-              {team.length} people across leadership, marketing, product and
-              engineering. {awaiting} are shown by role rather than by name while
-              their written consent to publish is collected.
-            </span>
+        <div className="mt-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <p className="t-md max-w-xl text-light">
+            {awaiting} of {team.length} are shown by role while their written
+            consent to publish is collected.
           </p>
           <ButtonLink href="/about" variant="ghost">
             About KARMA
