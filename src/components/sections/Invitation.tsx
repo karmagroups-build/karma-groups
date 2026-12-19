@@ -18,7 +18,7 @@ import { site } from "@/content/site";
  * that one dissolves. The rays from the hero return, so the page closes the
  * way it opened.
  *
- * As the footer scrolls in, the surface draws in to a margined panel with its
+ * As the footer scrolls in, the surface draws in from the sides with its
  * bottom-right corner cut, keeping just enough height to leave the footer the
  * rest of the screen. It never leaves the screen entirely. The panel is a clip
  * rather than a resize, so the rays canvas never has to reallocate.
@@ -41,24 +41,28 @@ export function Invitation() {
       const vh = () => window.innerHeight;
       const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const footerHeight = () => document.querySelector("footer")?.offsetHeight ?? 0;
+      const compact = window.matchMedia("(max-width: 767.98px)");
       const state = { q: 0 };
 
       const render = () => {
         const { q } = state;
         if (q <= 0) {
           panel.style.clipPath = "";
+          copy.style.paddingInline = "";
           return;
         }
         const W = panel.offsetWidth;
         const H = panel.offsetHeight;
-        const margin = rem() * 2;
-        const m = margin * q;
-        const cut = rem() * 2.25 * q;
-        // Follow the footer up, but never so far that the copy is cut into.
-        const top = Math.min(q * (footerHeight() + margin), Math.max(0, copy.offsetTop - margin));
+        const m = rem() * (compact.matches ? 0.5 : 2) * q;
+        const cut = rem() * (compact.matches ? 1.5 : 2.25) * q;
+        // Margins only at the sides: the top follows the footer up off-screen,
+        // but never so far that the copy is cut into.
+        const top = Math.min(q * footerHeight(), Math.max(0, copy.offsetTop - rem()));
         panel.style.clipPath = `polygon(${m}px ${top}px, ${W - m}px ${top}px, ${W - m}px ${
-          H - m - cut
-        }px, ${W - m - cut}px ${H - m}px, ${m}px ${H - m}px)`;
+          H - cut
+        }px, ${W - m - cut}px ${H}px, ${m}px ${H}px)`;
+        // The narrow gutter is smaller than the margin; push the copy in with it.
+        copy.style.paddingInline = compact.matches ? `calc(var(--gutter) + ${m}px)` : "";
       };
 
       const shrink = gsap.to(state, {
@@ -86,6 +90,7 @@ export function Invitation() {
         shrink.kill();
         unsnap();
         panel.style.clipPath = "";
+        copy.style.paddingInline = "";
       };
     },
     [],

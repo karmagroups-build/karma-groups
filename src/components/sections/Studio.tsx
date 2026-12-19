@@ -8,6 +8,7 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 import { hideNav } from "@/lib/navTheme";
 import { StatusTag } from "@/components/ui/Primitives";
 import { ButtonLink } from "@/components/ui/Button";
+import { Slot } from "@/components/fx/Slot";
 import {
   HANDOVER,
   PROCESS_FRAME,
@@ -54,6 +55,23 @@ function arc(d: number) {
   };
 }
 
+/**
+ * The narrow-screen layout: the images sit side by side in a row, the
+ * neighbours peeking in at the edges, slightly smaller, faded and blurred.
+ */
+function row(d: number) {
+  const a = Math.min(Math.abs(d), 2.2);
+  return {
+    xPercent: -50 + d * 100,
+    yPercent: -50,
+    rotation: 0,
+    scale: 1 - 0.12 * a,
+    opacity: Math.max(0, 1 - 0.5 * a),
+    filter: `blur(${(a * 2).toFixed(2)}px)`,
+    zIndex: 10 - Math.round(a * 2),
+  };
+}
+
 function arcStyle(d: number): CSSProperties {
   const p = arc(d);
   return {
@@ -73,7 +91,9 @@ const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 
  * one scrolls away, drawing in from full bleed to a margined panel with its
  * bottom-right corner cut. It then holds, and scroll turns a wheel of product
  * images on the left: one in focus, its neighbours swung out above and below,
- * faded and blurred. The copy on the right follows the image in focus.
+ * faded and blurred. On a phone the wheel straightens into a horizontal row
+ * and the margins tighten. The copy follows the image in focus, each change
+ * rolling through like a slot reel.
  *
  * On the last project the panel opens back out to full bleed while that image
  * grows to cover the screen and darkens, with the process title arriving over
@@ -112,6 +132,8 @@ function StudioCarousel() {
       const lastOutline = last?.querySelector<HTMLElement>(".js-frame-outline");
       const lastImage = last?.querySelector<HTMLElement>(".js-frame-image");
       const vh = () => window.innerHeight;
+      const compact = window.matchMedia("(max-width: 767.98px)");
+      const place = (d: number) => (compact.matches ? row(d) : arc(d));
 
       // The expanding image sheds its frame as soon as it starts to grow: the
       // outline fades, the gap inside it closes and both corner cuts flatten.
@@ -159,7 +181,7 @@ function StudioCarousel() {
 
         items.forEach((item, i) => {
           const d = i - state.turn;
-          const base = arc(d);
+          const base = place(d);
           if (item === last && e > 0) {
             const f = frame.getBoundingClientRect();
             const s = stage.getBoundingClientRect();
@@ -253,8 +275,8 @@ function StudioCarousel() {
       style={{ height: `calc(100svh + ${(REVEAL + turns + HOLD + EXPAND + FADE) * 100}svh)` }}
     >
       <div
-        className="js-frame sticky top-0 h-svh bg-black [--inset:1]"
-        style={{ padding: "calc(var(--inset) * 2rem)" }}
+        className="js-frame sticky top-0 h-svh bg-black [--inset:1] [--margin:0.5rem] md:[--margin:2rem]"
+        style={{ padding: "calc(var(--inset) * var(--margin))" }}
       >
         <div className="chamfer-br relative h-full overflow-hidden bg-graphite [--cut:calc(var(--panel-chamfer)*var(--inset))]">
           <div className="grid h-full grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:grid-rows-1">
@@ -262,7 +284,7 @@ function StudioCarousel() {
               {featuredProducts.map((product, i) => (
                 <div
                   key={product.slug}
-                  className="js-arc-item absolute left-1/2 top-1/2 w-[min(82%,34rem)] will-change-transform"
+                  className="js-arc-item absolute left-1/2 top-1/2 w-[72%] will-change-transform md:w-[min(82%,34rem)]"
                   style={arcStyle(i)}
                 >
                   <ProjectImage product={product} />
@@ -274,7 +296,7 @@ function StudioCarousel() {
               <h2 className="t-lg hidden max-w-[22ch] text-light md:block">{HEADING}</h2>
               <div className="grid">
                 {featuredProducts.map((product, i) => (
-                  <ProjectCopy key={product.slug} product={product} active={i === active} />
+                  <ProjectCopy key={product.slug} product={product} pos={Math.sign(i - active)} />
                 ))}
               </div>
             </div>
@@ -290,22 +312,25 @@ function StudioCarousel() {
   );
 }
 
-function ProjectCopy({ product, active }: { product: Product; active: boolean }) {
+/** `pos` is this project's place relative to the one in focus: 0, or which side it waits on. */
+function ProjectCopy({ product, pos }: { product: Product; pos: number }) {
   return (
-    <div
-      inert={!active}
-      className={cx(
-        "[grid-area:1/1] transition-[opacity,transform,filter] duration-700 [transition-timing-function:var(--ease-power4)]",
-        active ? "translate-y-0 opacity-100 blur-0 delay-150" : "translate-y-6 opacity-0 blur-sm",
-      )}
-    >
-      <StatusTag>{product.stage}</StatusTag>
-      <h3 className="t-2xl mt-5">{product.name}</h3>
-      <p className="t-md mt-4 max-w-[38ch] text-light">{product.tagline ?? product.problem}</p>
+    <div inert={pos !== 0} className="[grid-area:1/1]">
+      <Slot pos={pos}>
+        <StatusTag>{product.stage}</StatusTag>
+      </Slot>
+      <Slot pos={pos} order={1} className="mt-5">
+        <h3 className="t-2xl">{product.name}</h3>
+      </Slot>
+      <Slot pos={pos} order={2} className="mt-4">
+        <p className="t-md max-w-[38ch] text-light">{product.tagline ?? product.problem}</p>
+      </Slot>
       {product.url && (
-        <ButtonLink href={product.url} external className="mt-8">
-          Visit {product.name}
-        </ButtonLink>
+        <Slot pos={pos} order={3} className="mt-8">
+          <ButtonLink href={product.url} external>
+            Visit {product.name}
+          </ButtonLink>
+        </Slot>
       )}
     </div>
   );
@@ -321,7 +346,7 @@ function ProjectImage({ product }: { product: Product }) {
           src={product.image}
           alt=""
           fill
-          sizes="(min-width: 768px) 50vw, 82vw"
+          sizes="(min-width: 768px) 50vw, 72vw"
           className="object-cover"
         />
       </div>
@@ -338,7 +363,7 @@ function StudioList() {
           {featuredProducts.map((product) => (
             <li key={product.slug} className="grid items-center gap-10 md:grid-cols-2">
               <ProjectImage product={product} />
-              <ProjectCopy product={product} active />
+              <ProjectCopy product={product} pos={0} />
             </li>
           ))}
         </ul>

@@ -6,6 +6,9 @@ import { useGsap } from "@/lib/useGsap";
 import { PixelTransition } from "@/components/fx/PixelTransition";
 
 const LABEL = "This is KARMA";
+const DIM = 0.14;
+/** How many words the fill's soft leading edge spans. */
+const SOFT = 4;
 
 const STATEMENT =
   "Precision-driven, people-centered and solution-oriented. Our technology agency and product studio takes ideas from a pitch deck to a product that works. Across product strategy, design, software engineering, quality assurance, AI and automation, security and the cloud. Somewhere between bold ambition and careful craft. How we work: Build bold. Design clean. Deliver fast. This is KARMA.";
@@ -30,26 +33,37 @@ export function Belief() {
       const section = node?.closest("section");
       if (!node || !section || prefersReducedMotion()) return;
 
-      const tween = gsap.fromTo(
-        node.querySelectorAll<HTMLElement>(".js-word"),
-        { opacity: 0.14 },
-        {
-          opacity: 1,
-          ease: "none",
-          stagger: 0.12,
-          scrollTrigger: {
-            trigger: section,
-            start: "top 60%",
-            end: () => `+=${window.innerHeight * 1.2}`,
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-          },
+      const words = Array.from(node.querySelectorAll<HTMLElement>(".js-word"));
+      const state = { p: 0 };
+
+      // Every word is derived from one progress value on each frame, so a
+      // refresh or a fast scrub can never leave the paragraph half-filled
+      // in the wrong order.
+      const render = () => {
+        const head = state.p * (words.length + SOFT);
+        words.forEach((word, i) => {
+          const fill = Math.min(1, Math.max(0, (head - i) / SOFT));
+          word.style.opacity = String(DIM + (1 - DIM) * fill);
+        });
+      };
+      render();
+
+      const tween = gsap.to(state, {
+        p: 1,
+        ease: "none",
+        onUpdate: render,
+        scrollTrigger: {
+          trigger: section,
+          start: "top 60%",
+          end: () => `+=${window.innerHeight * 1.2}`,
+          scrub: 0.6,
         },
-      );
+      });
 
       return () => {
         tween.scrollTrigger?.kill();
         tween.kill();
+        words.forEach((word) => (word.style.opacity = ""));
       };
     },
     [],

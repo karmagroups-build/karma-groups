@@ -317,6 +317,15 @@ html[data-nav-theme="light"] .js-navbar:not(.is-inverted) {
   transition: opacity 0.5s var(--ease-power4);
 }
 
+/* On a phone the open panel runs under the logo, half over the scrim and half
+   over white, so the mark inverts against whatever is behind it. */
+@media (max-width: 767.98px) {
+  .js-navbar.is-inverted {
+    color: var(--color-white);
+    mix-blend-mode: difference;
+  }
+}
+
 html[data-nav-hidden] .js-navbar:not(.is-inverted):not(:focus-within) {
   opacity: 0;
   pointer-events: none;

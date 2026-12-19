@@ -220,15 +220,17 @@ export function SiteHeader() {
           // `js-navbar` is the hook for the light-surface rule in globals.css.
           "js-navbar fixed inset-x-0 top-0 text-white",
           // The open menu is a white panel directly under the header, so the
-          // controls have to become ink or they vanish into it.
-          open && "is-inverted",
+          // controls have to become ink or they vanish into it. The header
+          // also sits above the menu, so it lets taps through to the panel's
+          // close button.
+          open && "is-inverted pointer-events-none",
         )}
         style={{ zIndex: "var(--z-nav)" }}
       >
         <div className="shell flex items-center justify-between py-5 md:py-6">
           <Link
             href="/"
-            className="js-logo -m-2 block p-2"
+            className={cx("js-logo -m-2 block p-2", open && "pointer-events-auto")}
             aria-label={`${site.brand} — home`}
             onMouseEnter={onLogoEnter}
             onMouseLeave={onLogoLeave}

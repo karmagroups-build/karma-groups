@@ -8,6 +8,7 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 import { hideNav } from "@/lib/navTheme";
 import { useLenis } from "@/components/chrome/SmoothScroll";
 import { snapBetween } from "@/lib/scrollSnap";
+import { Slot } from "@/components/fx/Slot";
 import { stages, type Stage } from "@/content/method";
 import { cx } from "@/lib/utils";
 
@@ -282,8 +283,14 @@ function MethodTrack() {
             <div className="flex items-start justify-between">
               <h2 className={cx("js-title", TITLE_CLASS)}>{TITLE}</h2>
               <p className="js-ui t-xl tabular-nums" aria-live="polite">
-                <span className="sr-only">Stage </span>
-                {active + 1}
+                <span className="sr-only">Stage {active + 1}</span>
+                <span aria-hidden="true" className="inline-grid">
+                  {stages.map((stage, i) => (
+                    <Slot key={stage.index} pos={Math.sign(i - active)} className="[grid-area:1/1]">
+                      {i + 1}
+                    </Slot>
+                  ))}
+                </span>
                 <span aria-hidden="true">—</span>
                 <span className="sr-only"> of </span>
                 {count}
@@ -296,7 +303,7 @@ function MethodTrack() {
               </div>
               <div className="mt-6 grid">
                 {stages.map((stage, i) => (
-                  <StageCopy key={stage.index} stage={stage} active={i === active} />
+                  <StageCopy key={stage.index} stage={stage} pos={Math.sign(i - active)} />
                 ))}
               </div>
             </div>
@@ -332,26 +339,26 @@ function deliverables(stage: Stage) {
     .map((d) => d.charAt(0).toUpperCase() + d.slice(1));
 }
 
-function StageCopy({ stage, active }: { stage: Stage; active: boolean }) {
+/** `pos` is this stage's place relative to the current one: 0, or which side it waits on. */
+function StageCopy({ stage, pos }: { stage: Stage; pos: number }) {
   return (
-    <div
-      inert={!active}
-      className={cx(
-        "grid gap-6 [grid-area:1/1] md:grid-cols-2",
-        "transition-[opacity,transform,filter] duration-700 [transition-timing-function:var(--ease-power4)]",
-        active ? "translate-y-0 opacity-100 blur-0 delay-100" : "translate-y-5 opacity-0 blur-sm",
-      )}
-    >
-      <h3 className="t-lg uppercase">[ {stage.name} ]</h3>
+    <div inert={pos !== 0} className="grid gap-6 [grid-area:1/1] md:grid-cols-2">
+      <Slot pos={pos}>
+        <h3 className="t-lg uppercase">[ {stage.name} ]</h3>
+      </Slot>
       <div>
-        <p className="t-md max-w-[46ch] text-white/90">{stage.experience}</p>
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-          {deliverables(stage).map((item) => (
-            <li key={item} className="t-lg font-light text-white/80">
-              {item}
-            </li>
-          ))}
-        </ul>
+        <Slot pos={pos} order={1}>
+          <p className="t-md max-w-[46ch] text-white/90">{stage.experience}</p>
+        </Slot>
+        <Slot pos={pos} order={2} className="mt-6">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {deliverables(stage).map((item) => (
+              <li key={item} className="t-lg font-light text-white/80">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </Slot>
       </div>
     </div>
   );
@@ -365,7 +372,7 @@ function MethodList() {
         <ol className="mt-16 flex flex-col gap-16">
           {stages.map((stage) => (
             <li key={stage.index} className="border-t border-white/20 pt-6">
-              <StageCopy stage={stage} active />
+              <StageCopy stage={stage} pos={0} />
             </li>
           ))}
         </ol>

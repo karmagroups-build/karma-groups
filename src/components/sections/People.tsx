@@ -16,7 +16,7 @@ import { cx } from "@/lib/utils";
  * underneath it.
  *
  * Portraits are sized by the viewport height so the whole row fits the held
- * screen.
+ * screen; on a phone they take half the width each, two in view.
  */
 export function People() {
   const track = useRef<HTMLUListElement>(null);
@@ -75,7 +75,7 @@ export function People() {
             className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] md:mt-14 md:gap-6 [&::-webkit-scrollbar]:hidden"
           >
             {featuredTeam.map((member) => (
-              <li key={member.name} className="shrink-0 snap-start">
+              <li key={member.name} className="w-[calc(50%-0.5rem)] shrink-0 snap-start md:w-auto">
                 <Portrait member={member} />
                 <h3 className="t-lg mt-5">{member.name}</h3>
                 <p className="t-md mt-1 text-light">{member.role}</p>
@@ -90,13 +90,13 @@ export function People() {
 
 function Portrait({ member }: { member: TeamMember }) {
   return (
-    <div className="chamfer-br relative aspect-[4/5] h-[min(46svh,26rem)] overflow-hidden bg-graphite [--cut:1.5rem]">
+    <div className="chamfer-br relative aspect-[4/5] w-full overflow-hidden bg-graphite [--cut:1rem] md:h-[min(46svh,26rem)] md:w-auto md:[--cut:1.5rem]">
       {member.photo ? (
         <Image
           src={member.photo}
           alt={`${member.name}, ${member.role}`}
           fill
-          sizes="(min-width: 768px) 22rem, 60vw"
+          sizes="(min-width: 768px) 22rem, 50vw"
           className="object-cover grayscale"
         />
       ) : (
