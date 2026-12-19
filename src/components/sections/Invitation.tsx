@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
 import ParticleRays from "@/components/fx/ParticleRays";
 import { DISSOLVE } from "@/components/fx/PixelTransition";
@@ -42,10 +42,15 @@ export function Invitation() {
       const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const footerHeight = () => document.querySelector("footer")?.offsetHeight ?? 0;
       const compact = window.matchMedia("(max-width: 767.98px)");
-      const state = { q: 0 };
 
+      // Read from where the section actually is on screen rather than from
+      // trigger positions, which go stale if the footer changes height
+      // between refreshes and would let the panel come away from the top.
       const render = () => {
-        const { q } = state;
+        const box = node.getBoundingClientRect();
+        const lift = Math.max(0, vh() - box.bottom);
+        const footer = footerHeight();
+        const q = footer ? Math.min(1, lift / footer) : 0;
         if (q <= 0) {
           panel.style.clipPath = "";
           copy.style.paddingInline = "";
@@ -55,9 +60,9 @@ export function Invitation() {
         const H = panel.offsetHeight;
         const m = rem() * (compact.matches ? 0.5 : 2) * q;
         const cut = rem() * (compact.matches ? 1.5 : 2.25) * q;
-        // Margins only at the sides: the top follows the footer up off-screen,
-        // but never so far that the copy is cut into.
-        const top = Math.min(q * footerHeight(), Math.max(0, copy.offsetTop - rem()));
+        // Margins only at the sides: the top stays pinned to the top of the
+        // screen, but never cuts into the copy.
+        const top = Math.min(Math.max(0, -box.top), Math.max(0, copy.offsetTop - rem()));
         panel.style.clipPath = `polygon(${m}px ${top}px, ${W - m}px ${top}px, ${W - m}px ${
           H - cut
         }px, ${W - m - cut}px ${H}px, ${m}px ${H}px)`;
@@ -65,29 +70,32 @@ export function Invitation() {
         copy.style.paddingInline = compact.matches ? `calc(var(--gutter) + ${m}px)` : "";
       };
 
-      const shrink = gsap.to(state, {
-        q: 1,
-        ease: "none",
+      const shrink = ScrollTrigger.create({
+        trigger: node,
+        start: "bottom bottom",
+        end: "max",
         onUpdate: render,
-        scrollTrigger: {
-          trigger: node,
-          start: "bottom bottom",
-          end: () => `+=${footerHeight()}`,
-          scrub: true,
-          invalidateOnRefresh: true,
-          onRefresh: render,
-        },
+        onToggle: render,
+        onRefresh: render,
       });
 
-      const unsnap = snapBetween(() => {
-        const st = shrink.scrollTrigger;
-        if (!st) return [];
-        return [st.start - vh() * DISSOLVE, st.start, st.end];
-      }, lenis);
+      // Keep the trigger in step when the footer grows or shrinks.
+      const footer = document.querySelector("footer");
+      let measured = false;
+      const resized = new ResizeObserver(() => {
+        if (measured) ScrollTrigger.refresh();
+        measured = true;
+      });
+      if (footer) resized.observe(footer);
+
+      const unsnap = snapBetween(
+        () => [shrink.start - vh() * DISSOLVE, shrink.start, shrink.start + footerHeight()],
+        lenis,
+      );
 
       return () => {
-        shrink.scrollTrigger?.kill();
         shrink.kill();
+        resized.disconnect();
         unsnap();
         panel.style.clipPath = "";
         copy.style.paddingInline = "";

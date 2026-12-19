@@ -18,18 +18,18 @@ export async function Footer() {
 
   return (
     <FooterInView>
-      <footer className="relative bg-black py-8 text-white md:py-14">
+      <footer className="relative bg-black py-10 text-white md:flex md:min-h-[50svh] md:items-center md:py-16">
         <nav
           aria-label="Footer"
-          className="shell grid grid-cols-2 gap-y-6 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-x-12 md:gap-y-8"
+          className="shell grid grid-cols-2 gap-y-8 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-x-12 md:gap-y-8"
         >
           <Columns columns={footerColumns.slice(0, half)} />
 
           <div className="col-span-2 row-start-1 flex flex-col items-center md:col-span-1 md:col-start-2">
-            <div className="h-20 w-36 md:h-[clamp(6rem,18svh,13rem)] md:w-[clamp(9rem,22vw,18rem)]">
+            <div className="h-24 w-40 md:h-[clamp(7rem,24svh,16rem)] md:w-[clamp(10rem,26vw,22rem)]">
               <FooterMark />
             </div>
-            <p className="mt-3 text-sm text-light">
+            <p className="mt-4 text-sm text-light">
               © {year} {site.entity}
             </p>
           </div>

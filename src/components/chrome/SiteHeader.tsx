@@ -83,7 +83,18 @@ export function SiteHeader() {
       const infos = menuNode.querySelectorAll<HTMLElement>(".js-menu-info");
       const logo = navNode.querySelector<SVGSVGElement>(".js-logo svg");
       const ks = navNode.querySelectorAll<SVGPathElement>(".js-logo .js-k-left, .js-logo .js-k-right");
-      if (!panel) return;
+      const closer = menuNode.querySelector<HTMLElement>(".js-menu-close");
+      if (!panel || !closer) return;
+
+      // The panel's close button sits exactly over the header's menu box, so
+      // clipping the panel down to that button makes it the box itself.
+      const boxClip = () => {
+        const p = panel.getBoundingClientRect();
+        const c = closer.getBoundingClientRect();
+        return `inset(${c.top - p.top}px ${p.right - c.right}px ${p.bottom - c.bottom}px ${
+          c.left - p.left
+        }px round 2px)`;
+      };
 
       gsap.set(ks, { transformOrigin: "50% 50%" });
 
@@ -103,8 +114,8 @@ export function SiteHeader() {
         )
         .fromTo(
           panel,
-          { scale: 0 },
-          { scale: 1, duration: 0.8, ease: "power4.inOut" },
+          { clipPath: boxClip },
+          { clipPath: "inset(0px 0px 0px 0px round 5px)", duration: 0.8, ease: "power4.inOut" },
         )
         .fromTo(
           infos,
@@ -143,7 +154,19 @@ export function SiteHeader() {
     const tl = openTl.current;
     if (!tl) return;
     if (open) {
-      tl.play();
+      // Line the panel's close button up with the header's menu box, which
+      // moves with the gutter, then re-read the box for the clip it opens from.
+      const menuNode = menu.current;
+      const box = navbar.current?.querySelector<HTMLElement>(".js-menu-box");
+      const closer = menuNode?.querySelector<HTMLElement>(".js-menu-close");
+      if (menuNode && box && closer) {
+        const b = box.getBoundingClientRect();
+        const c = closer.getBoundingClientRect();
+        const style = getComputedStyle(menuNode);
+        menuNode.style.top = `${parseFloat(style.top) + b.top - c.top}px`;
+        menuNode.style.right = `${parseFloat(style.right) - (b.right - c.right)}px`;
+      }
+      tl.invalidate().play();
       document.body.classList.add("is-menu-open");
       lenisRef.current?.stop();
     } else {
@@ -262,7 +285,7 @@ export function SiteHeader() {
                 open && "pointer-events-none opacity-0",
               )}
             >
-              <span className="relative grid size-10 place-items-center rounded-sm border border-current/35 transition-colors duration-300 group-hover:border-current">
+              <span className="js-menu-box relative grid size-10 place-items-center rounded-sm border border-current/35 transition-colors duration-300 group-hover:border-current">
                 <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
                 <span aria-hidden="true" className="relative block h-3 w-4">
                   <span
@@ -314,12 +337,12 @@ export function SiteHeader() {
       >
         <nav
           aria-label="Main menu"
-          className="js-menu-panel relative origin-top-right rounded-[5px] border border-dashed border-mid/60 bg-white p-7 text-black md:p-9"
+          className="js-menu-panel relative rounded-[5px] border border-dashed border-mid/60 bg-white p-7 text-black md:p-9"
         >
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="absolute right-7 top-7 grid size-10 place-items-center rounded-sm border border-black/20 transition-colors duration-300 hover:border-black md:right-9 md:top-9"
+            className="js-menu-close absolute right-2 top-2 grid size-10 place-items-center rounded-sm border border-black/20 transition-colors duration-300 hover:border-black md:right-4 md:top-4"
           >
             <span className="sr-only">Close menu</span>
             <span aria-hidden="true" className="relative block size-4">
