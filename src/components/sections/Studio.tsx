@@ -57,15 +57,16 @@ function arc(d: number) {
 
 /**
  * The narrow-screen layout: the images sit side by side in a row, the
- * neighbours peeking in at the edges, slightly smaller, faded and blurred.
+ * neighbours well apart and much smaller, peeking in at the edges, faded and
+ * blurred.
  */
 function row(d: number) {
   const a = Math.min(Math.abs(d), 2.2);
   return {
-    xPercent: -50 + d * 100,
+    xPercent: -50 + d * 90,
     yPercent: -50,
     rotation: 0,
-    scale: 1 - 0.12 * a,
+    scale: Math.max(0.15, 1 - 0.38 * a),
     opacity: Math.max(0, 1 - 0.5 * a),
     filter: `blur(${(a * 2).toFixed(2)}px)`,
     zIndex: 10 - Math.round(a * 2),
@@ -152,7 +153,7 @@ function StudioCarousel() {
           `color-mix(in oklab, currentColor ${(32 * keep).toFixed(1)}%, transparent)`,
         );
         lastOutline.style.setProperty("--cut", `${(2 * keep).toFixed(3)}rem`);
-        lastOutline.style.padding = `${(0.625 * keep).toFixed(3)}rem`;
+        lastOutline.style.padding = `calc(var(--frame-gap) * ${keep.toFixed(3)})`;
         lastImage.style.setProperty("--cut", `${(1.625 * keep).toFixed(3)}rem`);
       };
       let big = bigTitleScale(next);
@@ -284,7 +285,7 @@ function StudioCarousel() {
               {featuredProducts.map((product, i) => (
                 <div
                   key={product.slug}
-                  className="js-arc-item absolute left-1/2 top-1/2 w-[72%] will-change-transform md:w-[min(82%,34rem)]"
+                  className="js-arc-item absolute left-1/2 top-1/2 w-[78%] will-change-transform md:w-[min(82%,34rem)]"
                   style={arcStyle(i)}
                 >
                   <ProjectImage product={product} />
@@ -340,13 +341,13 @@ function ProjectCopy({ product, pos }: { product: Product; pos: number }) {
 function ProjectImage({ product }: { product: Product }) {
   if (!product.image) return null;
   return (
-    <div className="js-frame-outline chamfer-outline p-2.5 text-white [--cut:2rem]">
+    <div className="js-frame-outline chamfer-outline p-[var(--frame-gap)] text-white [--cut:2rem] [--frame-gap:0.25rem] md:[--frame-gap:0.625rem]">
       <div className="js-frame-image chamfer-br relative aspect-[4/3] overflow-hidden bg-black [--cut:1.625rem]">
         <Image
           src={product.image}
           alt=""
           fill
-          sizes="(min-width: 768px) 50vw, 72vw"
+          sizes="(min-width: 768px) 50vw, 78vw"
           className="object-cover"
         />
       </div>

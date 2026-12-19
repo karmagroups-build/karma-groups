@@ -22,7 +22,9 @@ export function Slot({
   children: ReactNode;
 }) {
   return (
-    <span className={cx("block overflow-hidden pb-[0.12em]", className)}>
+    // `self-start`: stretched by a taller grid or flex neighbour, the mask
+    // would open up room for the waiting lines to show through.
+    <span className={cx("block self-start overflow-hidden pb-[0.12em]", className)}>
       <span
         className="block transition-transform duration-700 [transition-timing-function:var(--ease-power4)]"
         style={{

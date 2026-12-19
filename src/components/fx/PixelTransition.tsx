@@ -1,14 +1,14 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
 import { setNavTheme, type NavTheme } from "@/lib/navTheme";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { cx } from "@/lib/utils";
 
-const COLS = 16;
-const ROWS = 10;
+/** Square tiles across the panel's longer side, whichever way round it is. */
+const TILES = 16;
 
 /** Share of a viewport, at the end of the hold, spent dissolving. */
 export const DISSOLVE = 0.5;
@@ -47,6 +47,24 @@ export function PixelTransition({
 }) {
   const root = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
+  const [grid, setGrid] = useState({ cols: TILES, rows: 10, tile: 0 });
+  const count = grid.cols * grid.rows;
+
+  /* Fit whole square tiles over the panel; the last row and column may run
+     past its edges, where the panel's overflow trims them. */
+  useEffect(() => {
+    const panel = root.current?.querySelector<HTMLElement>(".js-pt-panel");
+    if (!panel) return;
+    const observer = new ResizeObserver(() => {
+      const w = panel.clientWidth;
+      const h = panel.clientHeight;
+      const tile = Math.max(w, h) / TILES;
+      if (!tile) return;
+      setGrid({ cols: Math.ceil(w / tile), rows: Math.ceil(h / tile), tile });
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
 
   useGsap(
     () => {
@@ -106,7 +124,7 @@ export function PixelTransition({
         setNavTheme("dark");
       };
     },
-    [navTheme],
+    [navTheme, count],
     root,
   );
 
@@ -122,13 +140,16 @@ export function PixelTransition({
       <div className="js-pt-panel pointer-events-auto sticky top-0 h-svh overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 grid"
+          className="pointer-events-none absolute left-0 top-0 grid h-full w-full"
           style={{
-            gridTemplateColumns: `repeat(${COLS}, 1fr)`,
-            gridTemplateRows: `repeat(${ROWS}, 1fr)`,
+            gridTemplateColumns: `repeat(${grid.cols}, 1fr)`,
+            gridTemplateRows: `repeat(${grid.rows}, 1fr)`,
+            ...(grid.tile
+              ? { width: grid.cols * grid.tile, height: grid.rows * grid.tile }
+              : null),
           }}
         >
-          {Array.from({ length: COLS * ROWS }).map((_, i) => (
+          {Array.from({ length: count }).map((_, i) => (
             // A hair of overlap so no seam shows between neighbouring tiles.
             <div key={i} className="js-pixel -m-px" style={{ backgroundColor: tileColor }} />
           ))}
