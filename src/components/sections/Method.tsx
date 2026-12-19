@@ -7,6 +7,7 @@ import { useGsap } from "@/lib/useGsap";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { hideNav } from "@/lib/navTheme";
 import { useLenis } from "@/components/chrome/SmoothScroll";
+import { snapBetween } from "@/lib/scrollSnap";
 import { stages, type Stage } from "@/content/method";
 import { cx } from "@/lib/utils";
 
@@ -182,20 +183,13 @@ function MethodTrack() {
         },
       });
 
-      // When scrolling stops mid-way between stages, glide to the nearest
-      // one. Lenis does the scroll so it never fights the smoothing.
-      const snap = () => {
+      // When scrolling stops mid-way between stages, glide to the nearest.
+      const unsnap = snapBetween(() => {
         const st = slide.scrollTrigger;
-        if (!st) return;
-        const y = window.scrollY;
-        if (y < st.start - 1 || y > st.end + 1) return;
-        const span = count - 1;
-        const target = st.start + (Math.round(st.progress * span) / span) * (st.end - st.start);
-        if (Math.abs(target - y) < 2) return;
-        if (lenis.current) lenis.current.scrollTo(target, { duration: 0.7 });
-        else window.scrollTo({ top: target, behavior: "smooth" });
-      };
-      ScrollTrigger.addEventListener("scrollEnd", snap);
+        if (!st) return [];
+        const span = Math.max(1, count - 1);
+        return stages.map((_, i) => st.start + (i / span) * (st.end - st.start));
+      }, lenis);
 
       const presence = gsap.timeline({
         scrollTrigger: {
@@ -247,7 +241,7 @@ function MethodTrack() {
         presence.scrollTrigger?.kill();
         presence.kill();
         quiet.kill();
-        ScrollTrigger.removeEventListener("scrollEnd", snap);
+        unsnap();
         hideNav("method", false);
         window.removeEventListener("resize", onResize);
         videos.forEach((v) => v?.pause());
@@ -262,6 +256,7 @@ function MethodTrack() {
     <section
       ref={root}
       id="method"
+      data-nav-offset={LEAD}
       className="relative z-[1] bg-black"
       style={{ height: `calc(100svh + ${(LEAD + STEP * (count - 1) + TAIL) * 100}svh)` }}
     >

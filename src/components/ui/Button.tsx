@@ -6,8 +6,7 @@ import { attachScramble } from "@/lib/scramble";
 import { SolarIcon } from "./Icon";
 import { cx } from "@/lib/utils";
 
-/** `ink` is the primary button for white surfaces. */
-type Variant = "primary" | "ink" | "ghost";
+type Variant = "primary" | "ghost";
 
 /**
  * Near-square corners with the bottom-right one cut away, and a sheen that
@@ -19,9 +18,7 @@ const BASE =
   "btn group inline-flex items-center gap-3 px-6 py-3.5 t-label transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-45";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-white text-black hover:bg-light",
-  ink: "bg-black text-white hover:bg-graphite",
-  ghost: "btn--outline text-current",
+  primary: "bg-white text-black hover:bg-light",  ghost: "btn--outline text-current",
 };
 
 function useScrambleLabel() {

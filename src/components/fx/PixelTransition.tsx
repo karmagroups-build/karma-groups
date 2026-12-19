@@ -11,7 +11,7 @@ const COLS = 16;
 const ROWS = 10;
 
 /** Share of a viewport, at the end of the hold, spent dissolving. */
-const DISSOLVE = 0.5;
+export const DISSOLVE = 0.5;
 
 /**
  * A surface that holds while you read it, then dissolves pixel by pixel into
@@ -114,10 +114,12 @@ export function PixelTransition({
     <section
       ref={root}
       id={id}
-      className={cx("relative z-20", className)}
+      // The section's box reaches down over the next section, so only the
+      // panel takes pointer input, and it lets go once it has dissolved.
+      className={cx("pointer-events-none relative z-20", className)}
       style={reduced ? undefined : { height: `calc(100svh + ${hold * 100}svh)` }}
     >
-      <div className="js-pt-panel sticky top-0 h-svh overflow-hidden">
+      <div className="js-pt-panel pointer-events-auto sticky top-0 h-svh overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 grid"

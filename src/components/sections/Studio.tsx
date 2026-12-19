@@ -223,6 +223,7 @@ function StudioCarousel() {
     <section
       ref={root}
       id="studio"
+      data-nav-offset={REVEAL}
       className="relative z-[2]"
       style={{ height: `calc(100svh + ${(REVEAL + turns + HOLD + EXPAND + FADE) * 100}svh)` }}
     >

@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
+import { sectionScrollTop } from "@/lib/sectionScroll";
 import { useLenis } from "./SmoothScroll";
 import { KarmaMark } from "@/components/brand/KarmaMark";
 import { SolarIcon } from "@/components/ui/Icon";
@@ -30,6 +31,34 @@ export function SiteHeader() {
     setLastPath(pathname);
     setOpen(false);
   }
+
+  /* Glide to a homepage section. Lenis is stopped while the menu is open,
+     so the scroll is forced through as the menu closes. */
+  const scrollToSection = useCallback(
+    (id: string, immediate = false) => {
+      const y = sectionScrollTop(id);
+      if (y === null) return false;
+      const lenis = lenisRef.current;
+      if (lenis) lenis.scrollTo(y, { duration: 1.6, immediate, force: true });
+      else window.scrollTo({ top: y, behavior: immediate || prefersReducedMotion() ? "auto" : "smooth" });
+      return true;
+    },
+    [lenisRef],
+  );
+
+  /* Arriving on the homepage from another page with a section in the hash:
+     the browser jumps to the element's raw top, which for the tucked-under
+     sections is mid-transition. Once the scroll animations have laid out,
+     move to where the section settles and drop the hash. */
+  useEffect(() => {
+    if (pathname !== "/" || !window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      if (scrollToSection(id, true)) window.history.replaceState(null, "", "/");
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [pathname, scrollToSection]);
 
   /* Escape closes the menu. */
   useEffect(() => {
@@ -296,7 +325,10 @@ export function SiteHeader() {
               <li key={item.id} className="relative mb-2 overflow-hidden last:mb-0">
                 <Link
                   href={item.href}
-                  onClick={() => setOpen(false)}
+                  onClick={(e) => {
+                    setOpen(false);
+                    if (pathname === "/" && scrollToSection(item.id)) e.preventDefault();
+                  }}
                   className="js-menu-link group relative flex w-full items-center py-2 pl-3 pr-10"
                 >
                   <span

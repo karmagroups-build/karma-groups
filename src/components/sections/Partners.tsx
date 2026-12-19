@@ -79,7 +79,12 @@ export function Partners() {
   );
 
   return (
-    <section ref={root} id="partners" className="relative z-10 overflow-x-clip">
+    <section
+      ref={root}
+      id="partners"
+      data-nav-offset={reduced ? 0 : 1}
+      className="relative z-10 overflow-x-clip"
+    >
       <div
         className={cx(
           "js-panel flex min-h-svh flex-col justify-center bg-white py-20 text-black [--slant:0vw] md:py-28",

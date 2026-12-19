@@ -61,7 +61,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${satoshi.variable} antialiased`}>
-      <body>
+      {/* Extensions such as ColorZilla write attributes onto <body> before
+          React hydrates; this only silences the mismatch on this one tag. */}
+      <body suppressHydrationWarning>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-white focus:px-5 focus:py-3 focus:text-black"

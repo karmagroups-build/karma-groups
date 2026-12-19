@@ -32,10 +32,14 @@ export const site = {
 
 export type NavItem = { id: string; label: string; href: string };
 
+/** Header menu: sections of the homepage, by their element id. */
 export const navigation: NavItem[] = [
-  { id: "services", label: "Services", href: "/services" },
-  { id: "work", label: "Work", href: "/work" },
-  { id: "about", label: "About", href: "/about" },
+  { id: "capability", label: "Services", href: "/#capability" },
+  { id: "studio", label: "Projects", href: "/#studio" },
+  { id: "method", label: "Process", href: "/#method" },
+  { id: "partners", label: "Partners", href: "/#partners" },
+  { id: "people", label: "Team", href: "/#people" },
+  { id: "invitation", label: "Contact", href: "/#invitation" },
 ];
 
 export type FooterLink = {
