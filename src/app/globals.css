@@ -237,32 +237,6 @@ body.is-menu-open {
   }
 }
 
-/* ------------------------------------------------------------------
-   Glass panel
-   The footer card: glassmorphism rather than frost. A light, translucent
-   white wash over a moderate blur, so what sits behind it (the chrome mark,
-   the marquee) stays recognisable through it. No border; the bottom-right
-   corner is cut like the buttons, scaled up to panel size.
-------------------------------------------------------------------- */
-.glass-panel {
-  position: relative;
-  isolation: isolate;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - var(--panel-chamfer)),
-    calc(100% - var(--panel-chamfer)) 100%,
-    0 100%
-  );
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--color-white) 14%, transparent),
-    color-mix(in oklab, var(--color-white) 5%, transparent)
-  );
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-}
-
 /* A bottom-right cut at any size; set --cut on the element. */
 .chamfer-br {
   clip-path: polygon(
@@ -337,7 +311,7 @@ html[data-nav-theme="light"] .js-navbar:not(.is-inverted) {
   color: var(--color-black);
 }
 
-/* Immersive sections fade the header out. Keyboard focus brings it back so
+/* Immersive sections fade the header out. Keyboard focus brings it back, so
    the menu is never unreachable. */
 .js-navbar {
   transition: opacity 0.5s var(--ease-power4);

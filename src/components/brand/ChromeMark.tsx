@@ -3,8 +3,8 @@
 import { ChromeObject } from "@/components/canvasui/ChromeObject";
 
 /**
- * The logomark cast in liquid chrome. Used in the hero and behind the footer
- * glass; the parent sizes it and the canvas fills that box.
+ * The logomark cast in liquid chrome. Used in the hero and at the centre of
+ * the footer; the parent sizes it and the canvas fills that box.
  *
  * ChromeObject hard-codes `position: relative` on its wrapper, so height has
  * to come from the parent rather than from an `absolute inset-0` class.

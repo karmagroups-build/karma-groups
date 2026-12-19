@@ -6,6 +6,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { hideNav } from "@/lib/navTheme";
+import { useLenis } from "@/components/chrome/SmoothScroll";
 import { stages, type Stage } from "@/content/method";
 import { cx } from "@/lib/utils";
 
@@ -18,7 +19,7 @@ import { cx } from "@/lib/utils";
 export const HANDOVER = 0.5;
 const INTRO = 0.6;
 const LEAD = HANDOVER + INTRO + 0.1;
-const STEP = 0.8;
+const STEP = 0.9;
 const TAIL = 1;
 
 /** How far a background drifts inside its slide, as a share of its width. */
@@ -26,8 +27,30 @@ const DRIFT = 14;
 
 const TITLE = "The Process";
 const TITLE_CLASS = "t-xl w-fit origin-top-left whitespace-nowrap";
-/** Padding of the frame the title sits in, shared with the projects overlay. */
-export const PROCESS_FRAME = "px-6 pb-14 pt-24 md:px-10 md:pb-16 md:pt-28";
+/**
+ * Padding of the frame the title sits in, shared with the projects overlay.
+ * The header is hidden over this section, so the title takes its place.
+ */
+export const PROCESS_FRAME = "px-6 pb-14 pt-6 md:px-10 md:pb-16 md:pt-8";
+
+/** Share of each step spent resting on a stage before moving to the next. */
+const REST = 0.35;
+
+/**
+ * Maps the slide's linear progress to stage progress with a rest at every
+ * stage, so each background settles and holds before the next one moves in.
+ */
+function steppedEase(stops: number) {
+  const span = stops - 1;
+  return (x: number) => {
+    if (span <= 0) return x;
+    const s = Math.min(Math.max(x, 0), 1) * span;
+    const i = Math.min(Math.floor(s), span - 1);
+    const t = Math.min(1, Math.max(0, (s - i - REST / 2) / (1 - REST)));
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    return (i + eased) / span;
+  };
+}
 
 /** How much larger the title starts than its resting size. */
 export function bigTitleScale(title: HTMLElement) {
@@ -64,8 +87,10 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
  *
  * Full-screen backgrounds on a horizontal track that scroll drives sideways,
  * each drifting more slowly than its slide so the footage reads as a layer
- * behind the frame. The copy stays put and swaps as each stage arrives; the
- * rule above it fills as you go.
+ * behind the frame. Every stage rests in place for part of its step, and if
+ * scrolling stops between two stages the page glides to the nearer one. The
+ * copy stays put and swaps as each stage arrives; the rule above it fills as
+ * you go.
  *
  * The section sits underneath the tail of the projects section, whose last
  * image grows to cover the screen with the title already large over it, then
@@ -84,6 +109,7 @@ function MethodTrack() {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const count = stages.length;
+  const lenis = useLenis();
 
   useGsap(
     () => {
@@ -145,16 +171,31 @@ function MethodTrack() {
 
       const slide = gsap.to(state, {
         p: count - 1,
-        ease: "none",
+        ease: steppedEase(count),
         onUpdate: render,
         scrollTrigger: {
           trigger: node,
           start: () => `top top-=${vh() * LEAD}`,
           end: () => `+=${vh() * STEP * (count - 1)}`,
-          scrub: 0.8,
+          scrub: 0.6,
           invalidateOnRefresh: true,
         },
       });
+
+      // When scrolling stops mid-way between stages, glide to the nearest
+      // one. Lenis does the scroll so it never fights the smoothing.
+      const snap = () => {
+        const st = slide.scrollTrigger;
+        if (!st) return;
+        const y = window.scrollY;
+        if (y < st.start - 1 || y > st.end + 1) return;
+        const span = count - 1;
+        const target = st.start + (Math.round(st.progress * span) / span) * (st.end - st.start);
+        if (Math.abs(target - y) < 2) return;
+        if (lenis.current) lenis.current.scrollTo(target, { duration: 0.7 });
+        else window.scrollTo({ top: target, behavior: "smooth" });
+      };
+      ScrollTrigger.addEventListener("scrollEnd", snap);
 
       const presence = gsap.timeline({
         scrollTrigger: {
@@ -206,6 +247,7 @@ function MethodTrack() {
         presence.scrollTrigger?.kill();
         presence.kill();
         quiet.kill();
+        ScrollTrigger.removeEventListener("scrollEnd", snap);
         hideNav("method", false);
         window.removeEventListener("resize", onResize);
         videos.forEach((v) => v?.pause());

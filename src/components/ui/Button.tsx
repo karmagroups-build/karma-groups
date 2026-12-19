@@ -6,7 +6,8 @@ import { attachScramble } from "@/lib/scramble";
 import { SolarIcon } from "./Icon";
 import { cx } from "@/lib/utils";
 
-type Variant = "primary" | "ghost";
+/** `ink` is the primary button for white surfaces. */
+type Variant = "primary" | "ink" | "ghost";
 
 /**
  * Near-square corners with the bottom-right one cut away, and a sheen that
@@ -19,6 +20,7 @@ const BASE =
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-white text-black hover:bg-light",
+  ink: "bg-black text-white hover:bg-graphite",
   ghost: "btn--outline text-current",
 };
 

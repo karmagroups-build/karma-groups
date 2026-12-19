@@ -23,9 +23,9 @@ export default function AccessibilityPage() {
               <li>— Every hover disclosure also opens on tap and on keyboard focus.</li>
               <li>— Focus indicators are visible on every interactive element.</li>
               <li>
-                — Turning on &ldquo;reduce motion&rdquo; removes the entry sequence, the
-                scroll-linked transitions and the marquee. No information is lost: the
-                page is complete without any of them.
+                — Turning on &ldquo;reduce motion&rdquo; removes the entry sequence and the
+                scroll-linked transitions. No information is lost: the page is complete
+                without any of them.
               </li>
               <li>— Nothing scroll-jacks, autoplays audio, or traps focus.</li>
               <li>— State is never signalled by shade alone; text and geometry carry it too.</li>
