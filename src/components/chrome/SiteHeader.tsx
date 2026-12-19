@@ -19,6 +19,8 @@ export function SiteHeader() {
   const openTl = useRef<gsap.core.Timeline | null>(null);
   const logoTl = useRef<gsap.core.Timeline | null>(null);
   const logoIdle = useRef(true);
+  /** A homepage section picked from the menu, scrolled to once it closes. */
+  const pendingSection = useRef<string | null>(null);
   const pathname = usePathname();
   const lenisRef = useLenis();
 
@@ -32,14 +34,13 @@ export function SiteHeader() {
     setOpen(false);
   }
 
-  /* Glide to a homepage section. Lenis is stopped while the menu is open,
-     so the scroll is forced through as the menu closes. */
+  /* Glide to a homepage section, at the point where it has settled. */
   const scrollToSection = useCallback(
     (id: string, immediate = false) => {
       const y = sectionScrollTop(id);
       if (y === null) return false;
       const lenis = lenisRef.current;
-      if (lenis) lenis.scrollTo(y, { duration: 1.6, immediate, force: true });
+      if (lenis) lenis.scrollTo(y, { duration: 1.6, immediate });
       else window.scrollTo({ top: y, behavior: immediate || prefersReducedMotion() ? "auto" : "smooth" });
       return true;
     },
@@ -149,8 +150,13 @@ export function SiteHeader() {
       tl.reverse();
       document.body.classList.remove("is-menu-open");
       lenisRef.current?.start();
+      // Only once Lenis is running again: starting it resets any scroll
+      // begun while it was stopped.
+      const id = pendingSection.current;
+      pendingSection.current = null;
+      if (id) scrollToSection(id);
     }
-  }, [open, lenisRef]);
+  }, [open, lenisRef, scrollToSection]);
 
   /* ---- Hide on scroll down, reveal on scroll up. ---- */
   useEffect(() => {
@@ -326,8 +332,11 @@ export function SiteHeader() {
                 <Link
                   href={item.href}
                   onClick={(e) => {
+                    if (pathname === "/" && document.getElementById(item.id)) {
+                      e.preventDefault();
+                      pendingSection.current = item.id;
+                    }
                     setOpen(false);
-                    if (pathname === "/" && scrollToSection(item.id)) e.preventDefault();
                   }}
                   className="js-menu-link group relative flex w-full items-center py-2 pl-3 pr-10"
                 >
