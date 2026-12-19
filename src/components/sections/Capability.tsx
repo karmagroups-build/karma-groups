@@ -74,44 +74,47 @@ export function Capability() {
     root,
   );
 
+  // The pin wraps the section in a spacer div. The outer div is what React
+  // tracks as the page's child, so the spacer never moves a node React owns.
   return (
-    <section
-      ref={root}
-      id="capability"
-      className="relative z-10 flex min-h-svh flex-col justify-center overflow-hidden bg-black py-24"
-    >
-      <div className="shell">
-        <SplitReveal as="h2" className="t-2xl max-w-[16ch] text-balance">
-          From product direction to reliable release.
-        </SplitReveal>
+    <div>
+      <section
+        ref={root}
+        id="capability"
+        className="relative z-10 flex min-h-svh flex-col justify-center overflow-hidden bg-black py-24"
+      >
+        <div className="shell">
+          <SplitReveal as="h2" className="t-2xl max-w-[16ch] text-balance">
+            From product direction to reliable release.
+          </SplitReveal>
 
-        <ul className="js-track mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-16 md:gap-5">
-          {services.map((service) => (
-            <li
-              key={service.slug}
-              className="js-card chamfer-br w-[min(82vw,24rem)] shrink-0 snap-start bg-graphite p-3 [--cut:1.75rem] md:w-[clamp(18rem,24vw,24rem)]"
-            >
-              <div className="chamfer-br relative aspect-[4/3] overflow-hidden bg-black [--cut:1.25rem]">
-                <div className="js-drift absolute inset-y-0 -left-[10%] w-[120%]">
-                  <Image
-                    src={service.image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 768px) 32vw, 90vw"
-                    className="object-cover"
-                  />
+          <ul className="js-track mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-16 md:gap-5">
+            {services.map((service) => (
+              <li
+                key={service.slug}
+                className="js-card chamfer-br w-[min(82vw,24rem)] shrink-0 snap-start bg-graphite p-3 [--cut:1.75rem] md:w-[clamp(18rem,24vw,24rem)]"
+              >
+                <div className="chamfer-br relative aspect-[3/2] overflow-hidden bg-black [--cut:1.25rem]">
+                  <div className="js-drift absolute inset-y-0 -left-[10%] w-[120%]">
+                    <Image
+                      src={service.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 768px) 32vw, 90vw"
+                      className="object-cover"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="px-2 pb-8 pt-6">
-                <p className="t-label text-mid tabular-nums">{service.index}</p>
-                <h3 className="t-lg mt-3">{service.name}</h3>
-                <p className="t-md mt-2 text-light">{service.capability}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+                <div className="px-2 pb-8 pt-6">
+                  <h3 className="t-lg">{service.name}</h3>
+                  <p className="t-md mt-2 text-light">{service.capability}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </div>
   );
 }

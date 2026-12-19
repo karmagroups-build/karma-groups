@@ -22,7 +22,7 @@ export function ChromeMark({
 }) {
   return (
     <ChromeObject
-      src="/brand/karma-mark-white.svg"
+      src="/images/brand/karma-mark-white.svg"
       className="h-full w-full"
       scale={scale}
       autoRotate={false}

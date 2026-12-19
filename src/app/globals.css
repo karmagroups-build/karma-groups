@@ -275,6 +275,33 @@ body.is-menu-open {
   );
 }
 
+/* The same cut as an outlined frame: the border draws three sides and the
+   gradient band draws the diagonal, sitting just inside the clip so it keeps
+   the full line weight. Set --cut, and optionally --line and --line-color. */
+.chamfer-outline {
+  --line: 1.5px;
+  --line-color: color-mix(in oklab, currentColor 32%, transparent);
+  border: var(--line) solid var(--line-color);
+  background-image: linear-gradient(
+    to bottom right,
+    transparent calc(50% - var(--line)),
+    var(--line-color) calc(50% - var(--line)),
+    var(--line-color) 50%,
+    transparent 50%
+  );
+  background-origin: border-box;
+  background-size: var(--cut) var(--cut);
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%
+  );
+}
+
 /* ------------------------------------------------------------------
    Section chamfer
    A section that slides over the pinned hero cuts its top-right corner the

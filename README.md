@@ -51,10 +51,14 @@ src/
     chrome/         header, menu, scroll spy, footer, smooth scroll
     fx/             loader, interactive grid, pixel transition, text reveals
     forms/          the two inquiry forms
-    sections/       the eight homepage beats and shared page furniture
+    sections/       the homepage beats and shared page furniture
     ui/             buttons, icons, small primitives
   content/          all editable copy and registers — see docs/content-guide.md
   lib/              GSAP setup, helpers, and the inquiry pipeline
+public/images/
+  brand/            logomark SVGs
+  services/         homepage service card images (4:3)
+  projects/         homepage project carousel images (4:3), one per product slug
 docs/               the PRD, handover, content guide, QA, reference analysis
 scripts/            icon subset generator, CSV exporter
 ```

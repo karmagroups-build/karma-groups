@@ -31,6 +31,12 @@ export type Product = {
   /** Why an unpublished entry is held, for the internal register view. */
   holdReason?: string;
   repoUrl?: string;
+  /** Public product site. The homepage button only renders when this is set. */
+  url?: string;
+  /** Homepage carousel image, 4:3, under /public/images/projects. */
+  image?: string;
+  /** One line from the product's own site, shown under its name on the homepage. */
+  tagline?: string;
 };
 
 export const products: Product[] = [
@@ -45,6 +51,9 @@ export const products: Product[] = [
     stageNote: "In development.",
     order: 1,
     published: true,
+    url: "https://campuspulse-frontend-lac.vercel.app/",
+    image: "/images/projects/campuspulse.jpg",
+    tagline: "Every event on campus, in one feed. And a real headcount at the door.",
   },
   {
     slug: "tovi",
@@ -57,6 +66,7 @@ export const products: Product[] = [
     stageNote: "In development. No general-availability claim.",
     order: 2,
     published: true,
+    image: "/images/projects/tovi.jpg",
   },
   {
     slug: "greenlit",
@@ -69,6 +79,7 @@ export const products: Product[] = [
     stageNote: "In development. Live capability unverified.",
     order: 3,
     published: true,
+    image: "/images/projects/greenlit.jpg",
   },
   {
     slug: "tracck",
@@ -81,6 +92,58 @@ export const products: Product[] = [
     stageNote: "In development. Production integrations pending.",
     order: 4,
     published: true,
+    url: "https://tracckapp.vercel.app/",
+    image: "/images/projects/tracck.jpg",
+    tagline:
+      "Paste a job description and get a tailored resume where every line traces back to something you actually did.",
+  },
+  {
+    slug: "stellara",
+    name: "Stellara",
+    problem:
+      "Primary pupils preparing for Common Entrance practise without anyone tracking what they have actually mastered.",
+    audience: "Primary 5 and 6 pupils and their parents",
+    category: "Education",
+    stage: "In development",
+    stageNote: "In development. Stage to confirm.",
+    order: 5,
+    published: true,
+    url: "https://stellara-umber-two.vercel.app/",
+    image: "/images/projects/stellara.jpg",
+    tagline:
+      "A personal tutor that knows your child, with a weekly report built on evidence, not grades.",
+  },
+  {
+    slug: "nutriai",
+    name: "NutriAI",
+    problem:
+      "Nutrition advice rarely fits Nigerian food, Nigerian bodies or a woman's cycle.",
+    audience: "People managing how they eat, starting in Nigeria",
+    category: "Health and nutrition",
+    stage: "In development",
+    stageNote: "In development. Stage to confirm.",
+    order: 6,
+    published: true,
+    url: "https://nutri-ai-s8v9.vercel.app/",
+    image: "/images/projects/nutriai.jpg",
+    tagline:
+      "Cycle-aware meal plans, photo-based food scanning and a culturally fluent AI nutritionist.",
+  },
+  {
+    slug: "gbera",
+    name: "Gbera",
+    // Placeholder copy: the product site was unreachable when this entry was
+    // added. Replace problem, audience, category and tagline with the owner's.
+    problem: "Description to confirm with the product owner.",
+    audience: "To confirm",
+    category: "To confirm",
+    stage: "Waitlist",
+    stageNote: "Waitlist open.",
+    order: 7,
+    published: true,
+    url: "https://gbera-waitlist.onrender.com/",
+    image: "/images/projects/gbera.jpg",
+    tagline: "Join the waitlist for early access.",
   },
   {
     slug: "ryde",
@@ -91,7 +154,7 @@ export const products: Product[] = [
     category: "Mobility",
     stage: "Waitlist",
     stageNote: "Waitlist and concept. Stage to confirm.",
-    order: 5,
+    order: 8,
     published: true,
   },
   {
@@ -103,7 +166,7 @@ export const products: Product[] = [
     category: "Talent",
     stage: "Exploring",
     stageNote: "Discovery and validation.",
-    order: 6,
+    order: 9,
     published: false,
     holdReason: "Stage to verify before publish (PRD 07).",
   },
@@ -116,7 +179,7 @@ export const products: Product[] = [
     category: "Quality intelligence",
     stage: "Concept",
     stageNote: "Concept and research initiative.",
-    order: 7,
+    order: 10,
     published: false,
     holdReason:
       "Overlaps Greenlit. The product owner must state the distinct problem each solves, or present them as one initiative (PRD 07).",
@@ -130,7 +193,7 @@ export const products: Product[] = [
     category: "Health and nutrition",
     stage: "Concept",
     stageNote: "Concept and product direction.",
-    order: 8,
+    order: 11,
     published: false,
     holdReason: "Concept direction awaiting owner approval of public stage language.",
   },
@@ -142,5 +205,13 @@ export const publishedProducts = products
 
 export const heldProducts = products.filter((p) => !p.published);
 
-/** PRD 7.2 — CampusPulse leads, three more alongside it. */
-export const featuredProducts = publishedProducts.slice(0, 4);
+/**
+ * Homepage carousel: every published product with an image. CampusPulse
+ * leads (PRD 7.2), then the ones with a public site, each group in register
+ * order.
+ */
+const carouselRank = (p: Product) => (p.slug === "campuspulse" ? 0 : p.url ? 1 : 2);
+
+export const featuredProducts = publishedProducts
+  .filter((p) => p.image)
+  .sort((a, b) => carouselRank(a) - carouselRank(b) || a.order - b.order);

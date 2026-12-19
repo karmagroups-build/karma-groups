@@ -71,44 +71,48 @@ export function Hero() {
     root,
   );
 
+  // The pin wraps the section in a spacer div. The outer div is what React
+  // tracks as the page's child, so the spacer never moves a node React owns.
   return (
-    <section
-      ref={root}
-      id="promise"
-      className="relative isolate z-0 flex min-h-svh flex-col justify-end overflow-hidden bg-black pb-14 pt-32 md:pb-16"
-    >
-      <div className="absolute inset-0 z-0">
-        <ParticleRays
-          color="#c0c0be"
-          particleColor="#8d8d8b"
-          intensity={0.8}
-          spread={1.15}
-          length={1.05}
-          originX={0.5}
-          angle={0}
-          rayCount={12}
-          particleCount={12000}
-          sparkle={0.7}
-          rippleStrength={0.55}
-          intro
-        />
-      </div>
+    <div>
+      <section
+        ref={root}
+        id="promise"
+        className="relative isolate z-0 flex min-h-svh flex-col justify-end overflow-hidden bg-black pb-14 pt-32 md:pb-16"
+      >
+        <div className="absolute inset-0 z-0">
+          <ParticleRays
+            color="#c0c0be"
+            particleColor="#8d8d8b"
+            intensity={0.8}
+            spread={1.15}
+            length={1.05}
+            originX={0.5}
+            angle={0}
+            rayCount={12}
+            particleCount={12000}
+            sparkle={0.7}
+            rippleStrength={0.55}
+            intro
+          />
+        </div>
 
-      <div className="js-hero-art pointer-events-none absolute inset-x-0 top-[6%] z-[1] h-[56%] md:h-[60%]">
-        <ChromeMark />
-      </div>
+        <div className="js-hero-art pointer-events-none absolute inset-x-0 top-[6%] z-[1] h-[56%] md:h-[60%]">
+          <ChromeMark />
+        </div>
 
-      <Noise opacity={0.04} />
+        <Noise opacity={0.04} />
 
-      <div className="js-hero-inner shell relative z-[3] origin-bottom-left">
-        <h1 className="t-display font-normal">
-          {LINES.map((line) => (
-            <span key={line} className="block overflow-hidden pb-[0.08em]">
-              <span className="js-hero-line block">{line}</span>
-            </span>
-          ))}
-        </h1>
-      </div>
-    </section>
+        <div className="js-hero-inner shell relative z-[3] origin-bottom-left">
+          <h1 className="t-display font-normal">
+            {LINES.map((line) => (
+              <span key={line} className="block overflow-hidden pb-[0.08em]">
+                <span className="js-hero-line block">{line}</span>
+              </span>
+            ))}
+          </h1>
+        </div>
+      </section>
+    </div>
   );
 }
