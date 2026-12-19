@@ -1,10 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { SmoothScroll } from "./SmoothScroll";
 import { SiteHeader } from "./SiteHeader";
-import { NavSpy } from "./NavSpy";
 import { Loader } from "@/components/loader/Loader";
 
 /**
@@ -12,14 +10,10 @@ import { Loader } from "@/components/loader/Loader";
  * sits above it until the entry sequence finishes.
  */
 export function Shell({ children }: { children: ReactNode }) {
-  const [entered, setEntered] = useState(false);
-  const pathname = usePathname();
-
   return (
     <SmoothScroll>
-      <Loader onDone={() => setEntered(true)} />
+      <Loader />
       <SiteHeader />
-      {pathname === "/" && entered && <NavSpy />}
       {children}
     </SmoothScroll>
   );

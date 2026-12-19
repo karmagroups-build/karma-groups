@@ -42,8 +42,9 @@ export function KarmaMark({ className, title }: Props) {
 }
 
 /**
- * Loader variant: the outline is drawn, and a fill rect rises inside a mask
- * shaped like the two Ks, so the mark fills up from the baseline.
+ * Loader variant: a fill rect rises inside a mask shaped like the two Ks, so
+ * the mark fills up from the baseline. The glyphs in the mask carry the
+ * `js-k-*` hooks, so transforming them moves the filled shape itself.
  */
 export function KarmaMarkFill({
   className,
@@ -70,22 +71,10 @@ export function KarmaMarkFill({
         style={{ maskType: "alpha" }}
       >
         <g fill="#ffffff">
-          <path d={LEFT_K} />
-          <path d={RIGHT_K} />
+          <path d={LEFT_K} className="js-k-left" />
+          <path d={RIGHT_K} className="js-k-right" />
         </g>
       </mask>
-
-      {/* Outline is always visible: the shape reads before it is filled. */}
-      <g
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-        opacity="0.55"
-      >
-        <path d={LEFT_K} className="js-k-left" />
-        <path d={RIGHT_K} className="js-k-right" />
-      </g>
 
       <g mask={`url(#${maskId})`}>
         <rect

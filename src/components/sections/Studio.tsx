@@ -1,27 +1,41 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { hideNav } from "@/lib/navTheme";
 import { StatusTag } from "@/components/ui/Primitives";
 import { ButtonLink } from "@/components/ui/Button";
+import {
+  HANDOVER,
+  PROCESS_FRAME,
+  ProcessDim,
+  ProcessTitle,
+  bigTitleScale,
+} from "@/components/sections/Method";
 import { featuredProducts, type Product } from "@/content/products";
 import { cx } from "@/lib/utils";
 
-/** Viewport heights of scroll per project in the carousel. */
+/*
+ * Scroll budget while the panel is stuck, in viewport heights:
+ * the reveal from under the section above, one STEP per project change, a
+ * HOLD on the last project, the EXPAND of its image to full screen, and the
+ * FADE that hands over to the section tucked underneath.
+ */
+const REVEAL = 1;
 const STEP = 0.6;
-/** Viewport heights the last project holds before the section releases. */
-const HOLD = 0.35;
+const HOLD = 0.3;
+const EXPAND = 0.9;
+const FADE = HANDOVER;
 
 const HEADING = "Products shaped by problems worth solving.";
 
 /**
- * Where a carousel image sits for a given distance `d` from the one in focus
+ * Where a carousel image sits for a distance `d` from the one in focus
  * (0 = in focus, ±1 = the neighbours above and below). The images ride a
- * wheel whose hub is off to the right, so neighbours swing out along an arc,
+ * wheel whose hub is off to the left, so neighbours swing out along an arc,
  * shrink, fade and blur. Offsets are percentages of the image's own size, so
  * the same numbers hold at every width and are safe to render on the server.
  */
@@ -30,9 +44,9 @@ function arc(d: number) {
   const theta = (d * 30 * Math.PI) / 180;
   const radius = 1.9; // in image heights
   return {
-    xPercent: -50 + (1 - Math.cos(theta)) * radius * 75,
+    xPercent: -50 - (1 - Math.cos(theta)) * radius * 75,
     yPercent: -50 + Math.sin(theta) * radius * 100,
-    rotation: -d * 9,
+    rotation: d * 9,
     scale: 1 - 0.16 * a,
     opacity: Math.max(0, 1 - 0.6 * a),
     filter: `blur(${(a * 5).toFixed(2)}px)`,
@@ -50,15 +64,24 @@ function arcStyle(d: number): CSSProperties {
   };
 }
 
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
 /**
  * Beat 04 — Product studio.
  *
  * The section waits underneath the services section and is uncovered as that
- * one scrolls away. While it is revealed, the panel draws in from full bleed
- * to a margined card with its bottom-right corner cut. It then holds, and
- * scroll turns a wheel of product images on the right: one in focus, its
- * neighbours swung out above and below, faded and blurred. The left column
- * follows the image in focus.
+ * one scrolls away, drawing in from full bleed to a margined panel with its
+ * bottom-right corner cut. It then holds, and scroll turns a wheel of product
+ * images on the left: one in focus, its neighbours swung out above and below,
+ * faded and blurred. The copy on the right follows the image in focus.
+ *
+ * On the last project the panel opens back out to full bleed while that image
+ * grows to cover the screen and darkens, with the process title arriving over
+ * it at its large starting size and in its exact place. The whole panel then
+ * fades to show the process section, identical at that moment, underneath.
+ *
+ * The header fades out once the panel has settled and stays out through the
+ * process section.
  *
  * Under reduced motion the products are an ordinary stacked list.
  */
@@ -71,6 +94,7 @@ function StudioCarousel() {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const count = featuredProducts.length;
+  const turns = STEP * (count - 1);
 
   useGsap(
     () => {
@@ -78,61 +102,120 @@ function StudioCarousel() {
       if (!node) return;
 
       const frame = node.querySelector<HTMLElement>(".js-frame");
+      const stage = node.querySelector<HTMLElement>(".js-stage");
+      const copy = node.querySelector<HTMLElement>(".js-copy");
       const items = Array.from(node.querySelectorAll<HTMLElement>(".js-arc-item"));
+      const next = node.querySelector<HTMLElement>(".js-next-title");
+      const dim = node.querySelector<HTMLElement>(".js-next-dim");
+      if (!frame || !stage || !copy || !next || !dim) return;
+      const last = items[items.length - 1];
       const vh = () => window.innerHeight;
+      let big = bigTitleScale(next);
 
-      // Tuck under the section above so this one is uncovered, not scrolled in.
+      // Tucked under the section above so it is uncovered rather than scrolled
+      // in, and pulling the next section under its own tail for the hand-over.
       node.style.marginTop = "-100svh";
+      node.style.marginBottom = `-${(1 + FADE) * 100}svh`;
 
-      const settle = gsap.fromTo(
-        frame,
-        { "--inset": 0 },
-        {
-          "--inset": 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: node,
-            start: "top top",
-            end: () => `+=${vh()}`,
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
+      const state = { settle: 0, turn: 0, expand: 0, fade: 0 };
+
+      const render = () => {
+        const e = easeInOut(state.expand);
+        gsap.set(frame, {
+          "--inset": state.settle * (1 - e),
+          autoAlpha: 1 - state.fade,
+        });
+        gsap.set(copy, { opacity: 1 - Math.min(1, state.expand * 2) });
+        gsap.set(dim, { opacity: e });
+        gsap.set(next, {
+          scale: big,
+          opacity: Math.min(1, Math.max(0, (state.expand - 0.35) / 0.5)),
+          y: (1 - e) * 40,
+        });
+
+        items.forEach((item, i) => {
+          const d = i - state.turn;
+          const base = arc(d);
+          if (item === last && e > 0) {
+            const f = frame.getBoundingClientRect();
+            const s = stage.getBoundingClientRect();
+            const cover =
+              Math.max(f.width / item.offsetWidth, f.height / item.offsetHeight) * 1.06;
+            gsap.set(item, {
+              ...base,
+              x: (f.left + f.width / 2 - (s.left + s.width / 2)) * e,
+              y: (f.top + f.height / 2 - (s.top + s.height / 2)) * e,
+              scale: base.scale + (cover - base.scale) * e,
+              rotation: base.rotation * (1 - e),
+              filter: "none",
+              zIndex: 20,
+              visibility: "visible",
+            });
+            return;
+          }
+          gsap.set(item, {
+            ...base,
+            x: 0,
+            y: 0,
+            opacity: base.opacity * (1 - e),
+            visibility: Math.abs(d) > 2.2 ? "hidden" : "visible",
+          });
+        });
+
+        setActive(Math.round(state.turn));
+      };
 
       gsap.set(items, { clearProps: "transform" });
-      const place = (p: number) => {
-        items.forEach((item, i) => {
-          const d = i - p;
-          gsap.set(item, { ...arc(d), visibility: Math.abs(d) > 2.2 ? "hidden" : "visible" });
-        });
-        setActive(Math.round(p));
-      };
-      place(0);
+      render();
 
-      const wheel = { p: 0 };
-      const turn = gsap.to(wheel, {
-        p: count - 1,
-        ease: "none",
-        onUpdate: () => place(wheel.p),
-        scrollTrigger: {
-          trigger: node,
-          start: () => `top top-=${vh()}`,
-          end: () => `+=${vh() * STEP * (count - 1)}`,
-          scrub: 0.7,
-          invalidateOnRefresh: true,
-        },
+      const phase = (key: keyof typeof state, to: number, from: number, length: number) =>
+        gsap.to(state, {
+          [key]: to,
+          ease: "none",
+          onUpdate: render,
+          scrollTrigger: {
+            trigger: node,
+            start: () => `top top-=${vh() * from}`,
+            end: () => `+=${vh() * length}`,
+            scrub: key === "turn" ? 0.7 : true,
+            invalidateOnRefresh: true,
+          },
+        });
+
+      const tweens = [
+        phase("settle", 1, 0, REVEAL),
+        phase("turn", count - 1, REVEAL, turns),
+        phase("expand", 1, REVEAL + turns + HOLD, EXPAND),
+        phase("fade", 1, REVEAL + turns + HOLD + EXPAND, FADE),
+      ];
+
+      const quiet = ScrollTrigger.create({
+        trigger: node,
+        start: () => `top top-=${vh() * REVEAL}`,
+        end: "bottom bottom",
+        invalidateOnRefresh: true,
+        onToggle: (self) => hideNav("studio", self.isActive),
       });
 
+      const onResize = () => {
+        big = bigTitleScale(next);
+        render();
+      };
+      window.addEventListener("resize", onResize, { passive: true });
+
       return () => {
-        settle.scrollTrigger?.kill();
-        settle.kill();
-        turn.scrollTrigger?.kill();
-        turn.kill();
+        tweens.forEach((t) => {
+          t.scrollTrigger?.kill();
+          t.kill();
+        });
+        quiet.kill();
+        hideNav("studio", false);
+        window.removeEventListener("resize", onResize);
         node.style.marginTop = "";
+        node.style.marginBottom = "";
       };
     },
-    [count],
+    [count, turns],
     root,
   );
 
@@ -140,36 +223,16 @@ function StudioCarousel() {
     <section
       ref={root}
       id="studio"
-      className="relative z-0 bg-black"
-      style={{ height: `calc(200svh + ${(STEP * (count - 1) + HOLD) * 100}svh)` }}
+      className="relative z-[2]"
+      style={{ height: `calc(100svh + ${(REVEAL + turns + HOLD + EXPAND + FADE) * 100}svh)` }}
     >
       <div
-        className="js-frame sticky top-0 h-svh [--inset:1]"
-        style={{
-          padding:
-            "calc(var(--inset) * 5rem) calc(var(--inset) * var(--gutter)) calc(var(--inset) * var(--gutter))",
-        }}
+        className="js-frame sticky top-0 h-svh bg-black [--inset:1]"
+        style={{ padding: "calc(var(--inset) * 2rem)" }}
       >
         <div className="chamfer-br relative h-full overflow-hidden bg-graphite [--cut:calc(var(--panel-chamfer)*var(--inset))]">
-          <div className="grid h-full grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-1">
-            <div className="flex flex-col justify-between gap-8 px-6 pb-10 pt-6 md:px-12 md:py-12">
-              <h2 className="t-lg hidden max-w-[22ch] text-light md:block">{HEADING}</h2>
-
-              <div className="grid">
-                {featuredProducts.map((product, i) => (
-                  <ProjectCopy key={product.slug} product={product} active={i === active} />
-                ))}
-              </div>
-
-              <Link
-                href="/products"
-                className="t-sm hidden self-start text-mid underline-offset-4 transition-colors duration-300 hover:text-white hover:underline md:block"
-              >
-                The full register
-              </Link>
-            </div>
-
-            <div className="relative order-first md:order-none" aria-hidden="true">
+          <div className="grid h-full grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:grid-rows-1">
+            <div className="js-stage relative" aria-hidden="true">
               {featuredProducts.map((product, i) => (
                 <div
                   key={product.slug}
@@ -180,6 +243,20 @@ function StudioCarousel() {
                 </div>
               ))}
             </div>
+
+            <div className="js-copy flex flex-col justify-between gap-8 px-6 pb-10 pt-6 md:py-12 md:pl-4 md:pr-12">
+              <h2 className="t-lg hidden max-w-[22ch] text-light md:block">{HEADING}</h2>
+              <div className="grid">
+                {featuredProducts.map((product, i) => (
+                  <ProjectCopy key={product.slug} product={product} active={i === active} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <ProcessDim className="js-next-dim z-30 opacity-0" />
+          <div className={cx("pointer-events-none absolute inset-0 z-30", PROCESS_FRAME)}>
+            <ProcessTitle className="js-next-title opacity-0" />
           </div>
         </div>
       </div>
@@ -218,7 +295,7 @@ function ProjectImage({ product }: { product: Product }) {
           src={product.image}
           alt=""
           fill
-          sizes="(min-width: 768px) 40vw, 82vw"
+          sizes="(min-width: 768px) 50vw, 82vw"
           className="object-cover"
         />
       </div>
@@ -234,8 +311,8 @@ function StudioList() {
         <ul className="mt-16 flex flex-col gap-20">
           {featuredProducts.map((product) => (
             <li key={product.slug} className="grid items-center gap-10 md:grid-cols-2">
-              <ProjectCopy product={product} active />
               <ProjectImage product={product} />
+              <ProjectCopy product={product} active />
             </li>
           ))}
         </ul>

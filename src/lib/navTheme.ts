@@ -17,6 +17,20 @@ export function setNavTheme(theme: NavTheme): void {
   document.documentElement.dataset.navTheme = theme;
 }
 
+const hiders = new Set<string>();
+
+/**
+ * Fades the header out while any immersive section holds the screen. Each
+ * caller registers under its own key, so neighbouring sections whose ranges
+ * overlap at a hand-over never flash the header back between them.
+ */
+export function hideNav(key: string, hidden: boolean): void {
+  if (typeof document === "undefined") return;
+  if (hidden) hiders.add(key);
+  else hiders.delete(key);
+  document.documentElement.toggleAttribute("data-nav-hidden", hiders.size > 0);
+}
+
 /**
  * Declares a section's surface while it is under the header, without GSAP.
  * Used where there is no scroll animation to hang the decision on — a plain

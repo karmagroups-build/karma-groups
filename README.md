@@ -48,7 +48,7 @@ src/
   app/              routes, the server action, sitemap and robots
   components/
     brand/          the KARMA logomark
-    chrome/         header, menu, scroll spy, footer, smooth scroll
+    chrome/         header, menu, footer, smooth scroll
     fx/             loader, interactive grid, pixel transition, text reveals
     forms/          the two inquiry forms
     sections/       the homepage beats and shared page furniture
@@ -59,6 +59,9 @@ public/images/
   brand/            logomark SVGs
   services/         homepage service card images (4:3)
   projects/         homepage project carousel images (4:3), one per product slug
+  partners/         partner logos, single-colour SVG
+  team/             team portraits, named after the person
+public/videos/      process section footage
 docs/               the PRD, handover, content guide, QA, reference analysis
 scripts/            icon subset generator, CSV exporter
 ```

@@ -24,7 +24,7 @@ Three flags decide what the public sees. They default to the cautious answer.
 
 **`published` on a product** — set to `true` only after the product owner has
 approved the public stage language. Until then the product stays in the
-register, the `/products` page says how many are held, and nothing is named.
+register and is left out of the homepage carousel.
 
 **`published` on a case** — set to `true` only when there is an approval record
 for that client: who approved it, what wording they approved, what assets we
@@ -34,6 +34,11 @@ may show, and when that permission was given. Until then the card reads
 **`consent` on a person or advisor** — set to `true` only when that person has
 approved their name, role and photo in writing. Until then they appear by role
 with an initials composition. Never substitute a stock photo.
+
+**Team photos** — drop the file into `public/images/team/` named after the
+person (`firstname-lastname.jpg`), set `photo` on their entry in
+`src/content/people.ts`, and set `featured: true` to show them in the homepage
+team carousel. A consented person with no photo yet shows their initials.
 
 ## Adding a product
 

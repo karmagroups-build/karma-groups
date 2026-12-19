@@ -12,22 +12,26 @@ export type TeamMember = {
   team: "Leadership" | "Marketing" | "Product and Engineering";
   consent: boolean;
   photo?: string;
-  /** Featured in the Beat 07 grid once consent is recorded. */
+  /** Shown on the homepage team carousel, in register order. */
   featured?: boolean;
 };
 
+/*
+ * Photos live in /public/images/team, named after the person. Names and roles
+ * of the featured members follow the files supplied with their photos.
+ */
 export const team: TeamMember[] = [
-  { name: "Ezeocha Obioma", role: "CEO / Founder", team: "Leadership", consent: false, featured: true },
-  { name: "Olusayo Kuti", role: "Human Relations", team: "Leadership", consent: false },
-  { name: "Oluwatunmise", role: "Executive Assistant", team: "Leadership", consent: false },
-  { name: "Omilabu Samuel", role: "Creative Director", team: "Marketing", consent: false, featured: true },
-  { name: "Jiwon Koh", role: "Marketing", team: "Marketing", consent: false },
+  { name: "Obioma Ezeocha", role: "CEO", team: "Leadership", consent: true, featured: true },
+  { name: "Omilabu Samuel", role: "Creative Director", team: "Marketing", consent: true, featured: true, photo: "/images/team/omilabu-samuel.jpg" },
+  { name: "Oluwatunmise Ileri", role: "Executive Assistant", team: "Leadership", consent: true, featured: true, photo: "/images/team/oluwatunmise-ileri.jpg" },
+  { name: "Olusayo Kuti", role: "Human Resource", team: "Leadership", consent: true, featured: true, photo: "/images/team/olusayo-kuti.jpg" },
+  { name: "Jiwon Koh", role: "Marketing", team: "Marketing", consent: true, featured: true, photo: "/images/team/jiwon-koh.jpg" },
+  { name: "Divine", role: "Designer", team: "Marketing", consent: true, featured: true, photo: "/images/team/divine.jpg" },
   { name: "Dele", role: "Design", team: "Marketing", consent: false },
-  { name: "Divine", role: "Design", team: "Marketing", consent: false },
   { name: "Eren", role: "Design", team: "Marketing", consent: false },
   { name: "Poju", role: "Brand Design", team: "Marketing", consent: false },
-  { name: "Adebayo", role: "Lead Engineer", team: "Product and Engineering", consent: false, featured: true },
-  { name: "Cybersmith", role: "Design Engineer", team: "Product and Engineering", consent: false, featured: true },
+  { name: "Adebayo", role: "Lead Engineer", team: "Product and Engineering", consent: false },
+  { name: "Cybersmith", role: "Design Engineer", team: "Product and Engineering", consent: false },
   { name: "Prosper", role: "Backend Engineer", team: "Product and Engineering", consent: false },
   { name: "Wave", role: "Senior Engineer", team: "Product and Engineering", consent: false },
   { name: "Tofunmi", role: "UI/UX Designer", team: "Product and Engineering", consent: false },
@@ -35,8 +39,7 @@ export const team: TeamMember[] = [
   { name: "Joshua", role: "Software Engineer", team: "Product and Engineering", consent: false },
 ];
 
-/** The four chosen for Beat 07, rendered as placeholders until consent lands. */
-export const featuredTeam = team.filter((m) => m.featured).slice(0, 4);
+export const featuredTeam = team.filter((m) => m.featured && m.consent);
 
 export const teamCount = team.length;
 export const consentedTeam = team.filter((m) => m.consent);

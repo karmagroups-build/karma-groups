@@ -30,8 +30,7 @@
 
 :root {
   --gutter: clamp(16px, 3.125vw, 44px);
-  /* The page's outer bound, and the narrower column that body content sits in.
-     The difference between them is what the hatched rails fill. */
+  /* The page's outer bound, and the narrower column that body content sits in. */
   --shell-max: 1440px;
   --measure: 1120px;
   /* One slanted corner, shared by every button so they cut the same way. */
@@ -317,50 +316,6 @@ body.is-menu-open {
   );
 }
 
-/* ------------------------------------------------------------------
-   Hatched rails
-   A section can hold its content to --measure and fill the leftover margin
-   with hatching. The lines run one way only — parallel, never crossed — so
-   the margin reads as a drawn edge rather than a texture.
-------------------------------------------------------------------- */
-.rails {
-  position: relative;
-}
-
-.rails::before,
-.rails::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  /* Zero width until the viewport is wider than the measure, so the hatching
-     simply is not there on a narrow screen. */
-  width: max(0px, (100% - var(--measure)) / 2);
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--rule) 0 1px,
-    transparent 1px 9px
-  );
-}
-
-.rails::before {
-  left: 0;
-  border-right: 1px solid var(--rule);
-}
-
-.rails::after {
-  right: 0;
-  border-left: 1px solid var(--rule);
-}
-
-.rails > * {
-  position: relative;
-  width: 100%;
-  max-width: var(--measure);
-  margin-inline: auto;
-}
-
 /* Masked line reveal used by SplitReveal */
 .sr-line {
   display: block;
@@ -380,6 +335,17 @@ body.is-menu-open {
 .js-navbar.is-inverted,
 html[data-nav-theme="light"] .js-navbar:not(.is-inverted) {
   color: var(--color-black);
+}
+
+/* Immersive sections fade the header out. Keyboard focus brings it back so
+   the menu is never unreachable. */
+.js-navbar {
+  transition: opacity 0.5s var(--ease-power4);
+}
+
+html[data-nav-hidden] .js-navbar:not(.is-inverted):not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .js-navbar-cta:hover {

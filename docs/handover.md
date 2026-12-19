@@ -5,14 +5,15 @@ before this goes public.
 
 ## What was built
 
-Six routes (`/`, `/services`, `/products`, `/work`, `/about`, `/contact`) plus
+Four routes (`/`, `/services`, `/work`, `/about`) plus
 `/privacy`, `/accessibility`, a custom 404, `sitemap.xml` and `robots.txt`.
 Every route is statically prerendered. The only server work is the inquiry
 action.
 
-The homepage runs the narrative beats from PRD §5 in order, with ids
-matching the scroll spy: `promise`, `belief`, `capability`, `studio`,
-`method`, `people`, `invitation`. The `proof` beat is off the homepage; the
+The homepage runs the narrative beats from PRD §5 in order, with section ids
+`promise`, `belief`, `capability`, `studio`, `method`, `partners`, `people`,
+`invitation`. Products live only on the homepage carousel; `/products` and
+`/contact` redirect to `/`. The `proof` beat is off the homepage; the
 case studies still live in `src/content` for `/work`.
 
 ## Deliberately not built
@@ -34,7 +35,10 @@ put personal data in URLs.
 | Retention period and named access | The privacy notice currently says the period is being confirmed. That is accurate but not shippable. |
 | Contact addresses | `karmagroups19@gmail.com` and `obioken.360@gmail.com` are carried from PRD §10.6 and need re-confirmation. |
 | Final domain | `site.url` in `src/content/site.ts` is a placeholder and drives canonicals, sitemap and Open Graph. |
-| Product stage sign-off | Four initiatives are published, four are held. See `src/content/products.ts`. |
+| Product stage sign-off | Eight initiatives are published, three are held. Stellara, NutriAI and Gbera carry provisional stage notes, and Gbera's copy is a placeholder. See `src/content/products.ts`. |
+| Partner logos | All eight in `src/content/partners.ts` are placeholder marks. Replace them with partners who have approved logo use in writing. |
+| Team consent | The six homepage team members are marked `consent: true` because their photos and roles were supplied for the site. Confirm each has approved this in writing. Obioma Ezeocha's photo is still to come. |
+| Process videos | Only the first stage has a video (a generated demo). The rest show stills until clips are added in `src/content/method.ts`. |
 | Case permissions | No case is published. Every one reads "Client withheld". |
 | Team and advisor consent | Nobody is named. Everyone appears by role, advisors not at all. |
 | Open Graph image | None is set, so link previews fall back to text. Needs approved artwork. |

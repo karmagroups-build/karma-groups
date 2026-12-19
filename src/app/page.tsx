@@ -3,6 +3,7 @@ import { Belief } from "@/components/sections/Belief";
 import { Capability } from "@/components/sections/Capability";
 import { Studio } from "@/components/sections/Studio";
 import { Method } from "@/components/sections/Method";
+import { Partners } from "@/components/sections/Partners";
 import { People } from "@/components/sections/People";
 import { Invitation } from "@/components/sections/Invitation";
 import { site } from "@/content/site";
@@ -22,6 +23,7 @@ export default function HomePage() {
       <Capability />
       <Studio />
       <Method />
+      <Partners />
       <People />
       <Invitation />
     </>

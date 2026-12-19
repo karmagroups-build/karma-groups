@@ -34,7 +34,6 @@ export type NavItem = { id: string; label: string; href: string };
 
 export const navigation: NavItem[] = [
   { id: "services", label: "Services", href: "/services" },
-  { id: "products", label: "Products", href: "/products" },
   { id: "work", label: "Work", href: "/work" },
   { id: "about", label: "About", href: "/about" },
 ];
@@ -56,7 +55,6 @@ export const footerColumns: FooterColumn[] = [
     heading: "Explore",
     links: [
       { label: "Services", href: "/services" },
-      { label: "Products", href: "/products" },
       { label: "Work", href: "/work" },
     ],
   },
@@ -83,15 +81,4 @@ export const footerColumns: FooterColumn[] = [
       { label: "Accessibility", href: "/accessibility" },
     ],
   },
-];
-
-/** Homepage beats, used by the scroll spy (PRD 5). */
-export const homeBeats: NavItem[] = [
-  { id: "promise", label: "Promise", href: "#promise" },
-  { id: "belief", label: "Belief", href: "#belief" },
-  { id: "capability", label: "Capability", href: "#capability" },
-  { id: "studio", label: "Studio", href: "#studio" },
-  { id: "method", label: "Method", href: "#method" },
-  { id: "people", label: "People", href: "#people" },
-  { id: "invitation", label: "Invitation", href: "#invitation" },
 ];

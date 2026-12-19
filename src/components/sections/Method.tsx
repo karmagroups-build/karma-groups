@@ -1,71 +1,218 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import Image from "next/image";
+import { useRef, useState } from "react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
-import { GlassIcon, type GlassIconName } from "@/components/ui/Icon";
-import { SplitReveal } from "@/components/fx/SplitReveal";
-import { Framed } from "@/components/ui/Framed";
-import { stages } from "@/content/method";
+import { useReducedMotion } from "@/lib/useReducedMotion";
+import { hideNav } from "@/lib/navTheme";
+import { stages, type Stage } from "@/content/method";
+import { cx } from "@/lib/utils";
+
+/*
+ * Scroll budget while the section is stuck, in viewport heights: the HANDOVER
+ * while the projects section above fades off it, the INTRO that shrinks the
+ * title and brings the rest in, one STEP per stage, and a TAIL the partner
+ * section slides in over.
+ */
+export const HANDOVER = 0.5;
+const INTRO = 0.6;
+const LEAD = HANDOVER + INTRO + 0.1;
+const STEP = 0.8;
+const TAIL = 1;
+
+/** How far a background drifts inside its slide, as a share of its width. */
+const DRIFT = 14;
+
+const TITLE = "The Process";
+const TITLE_CLASS = "t-xl w-fit origin-top-left whitespace-nowrap";
+/** Padding of the frame the title sits in, shared with the projects overlay. */
+export const PROCESS_FRAME = "px-6 pb-14 pt-24 md:px-10 md:pb-16 md:pt-28";
+
+/** How much larger the title starts than its resting size. */
+export function bigTitleScale(title: HTMLElement) {
+  return Math.max(1, Math.min(4.5, (window.innerWidth * 0.62) / title.offsetWidth));
+}
+
+/**
+ * The title at its resting place, without the section around it. The
+ * projects section draws this over its last image so the title is already
+ * there when that section fades away.
+ */
+export function ProcessTitle({ className }: { className?: string }) {
+  return (
+    <p aria-hidden="true" className={cx(TITLE_CLASS, className)}>
+      {TITLE}
+    </p>
+  );
+}
+
+/** The shading over the footage, shared with the projects hand-over. */
+export function ProcessDim({ className }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={cx("pointer-events-none absolute inset-0", className)}>
+      <div className="absolute inset-0 bg-black/45" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/40" />
+    </div>
+  );
+}
+
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * Beat 06 — Method.
  *
- * Six stages on a rail that fills as you scroll. On narrow screens it becomes
- * stacked steps — never a sideways scroll of body copy. What each stage
- * delivers is on /services.
+ * Full-screen backgrounds on a horizontal track that scroll drives sideways,
+ * each drifting more slowly than its slide so the footage reads as a layer
+ * behind the frame. The copy stays put and swaps as each stage arrives; the
+ * rule above it fills as you go.
+ *
+ * The section sits underneath the tail of the projects section, whose last
+ * image grows to cover the screen with the title already large over it, then
+ * fades to show this one. Scroll settles the title to its resting size and
+ * brings in the counter, the rule and the copy. The header stays out of the
+ * way while the section holds the screen.
+ *
+ * Under reduced motion the stages are an ordinary stacked list.
  */
 export function Method() {
+  const reduced = useReducedMotion();
+  return reduced ? <MethodList /> : <MethodTrack />;
+}
+
+function MethodTrack() {
   const root = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  const count = stages.length;
 
   useGsap(
     () => {
       const node = root.current;
-      if (!node || prefersReducedMotion()) return;
+      if (!node) return;
 
-      const progress = node.querySelector<HTMLElement>(".js-progress");
-      const rail = node.querySelector(".js-rail");
-      const steps = node.querySelectorAll<HTMLElement>(".js-stage");
-      const tweens: gsap.core.Tween[] = [];
+      const track = node.querySelector<HTMLElement>(".js-track");
+      const bar = node.querySelector<HTMLElement>(".js-bar");
+      const inner = node.querySelector<HTMLElement>(".js-inner");
+      const title = node.querySelector<HTMLElement>(".js-title");
+      const ui = node.querySelectorAll<HTMLElement>(".js-ui");
+      const media = Array.from(node.querySelectorAll<HTMLElement>(".js-media"));
+      const videos = media.map((m) => m.querySelector("video"));
+      if (!title) return;
+      const vh = () => window.innerHeight;
 
-      if (progress) {
-        tweens.push(
-          gsap.fromTo(
-            progress,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: rail,
-                start: "top 75%",
-                end: "bottom 65%",
-                scrub: true,
-              },
-            },
-          ),
-        );
-      }
+      // The partner section is pulled up by the tail plus its own first
+      // screen, so it is stuck at the top while it slides in from the side.
+      node.style.marginBottom = "-200svh";
 
-      tweens.push(
-        gsap.from(steps, {
-          opacity: 0,
-          y: 30,
-          duration: 0.7,
-          ease: "power3.out",
-          stagger: 0.09,
-          scrollTrigger: { trigger: rail, start: "top 80%", once: true },
-        }),
-      );
+      let inView = false;
+      let big = bigTitleScale(title);
+      const state = { p: 0, intro: 0 };
+
+      const render = () => {
+        const { p } = state;
+        const t = easeOut(state.intro);
+        gsap.set(title, { scale: big + (1 - big) * t });
+        gsap.set(ui, { opacity: Math.max(0, state.intro * 1.6 - 0.6), y: (1 - t) * 24 });
+        gsap.set(track, { xPercent: (-p * 100) / count });
+        // Counter to the track, so each background lags its own slide.
+        media.forEach((m, i) => gsap.set(m, { xPercent: (p - i) * DRIFT }));
+        gsap.set(bar, { scaleX: (p + 1) / count });
+
+        const current = Math.round(p);
+        setActive(current);
+        videos.forEach((video, i) => {
+          if (!video) return;
+          const near = inView && Math.abs(i - p) < 1;
+          if (near && video.paused) void video.play().catch(() => {});
+          if (!near && !video.paused) video.pause();
+        });
+      };
+
+      render();
+
+      const intro = gsap.to(state, {
+        intro: 1,
+        ease: "none",
+        onUpdate: render,
+        scrollTrigger: {
+          trigger: node,
+          start: () => `top top-=${vh() * HANDOVER}`,
+          end: () => `+=${vh() * INTRO}`,
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      const slide = gsap.to(state, {
+        p: count - 1,
+        ease: "none",
+        onUpdate: render,
+        scrollTrigger: {
+          trigger: node,
+          start: () => `top top-=${vh() * LEAD}`,
+          end: () => `+=${vh() * STEP * (count - 1)}`,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      const presence = gsap.timeline({
+        scrollTrigger: {
+          trigger: node,
+          start: "top bottom",
+          end: "bottom top",
+          onToggle: (self) => {
+            inView = self.isActive;
+            render();
+          },
+        },
+      });
+
+      // Pushed aside as the partner section slides in over it.
+      const recede = gsap.to(inner, {
+        xPercent: -14,
+        scale: 0.94,
+        opacity: 0.35,
+        ease: "none",
+        scrollTrigger: {
+          trigger: node,
+          start: () => `bottom bottom+=${vh() * TAIL}`,
+          end: "bottom bottom",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      // From the moment the section reaches the top until the partner
+      // section has fully covered it.
+      const quiet = ScrollTrigger.create({
+        trigger: node,
+        start: "top top",
+        end: "bottom bottom",
+        onToggle: (self) => hideNav("method", self.isActive),
+      });
+
+      const onResize = () => {
+        big = bigTitleScale(title);
+        render();
+      };
+      window.addEventListener("resize", onResize, { passive: true });
 
       return () => {
-        tweens.forEach((t) => {
+        [intro, slide, recede].forEach((t) => {
           t.scrollTrigger?.kill();
           t.kill();
         });
+        presence.scrollTrigger?.kill();
+        presence.kill();
+        quiet.kill();
+        hideNav("method", false);
+        window.removeEventListener("resize", onResize);
+        videos.forEach((v) => v?.pause());
+        node.style.marginBottom = "";
       };
     },
-    [],
+    [count],
     root,
   );
 
@@ -73,32 +220,118 @@ export function Method() {
     <section
       ref={root}
       id="method"
-      className="relative z-10 bg-black py-28 md:py-36"
+      className="relative z-[1] bg-black"
+      style={{ height: `calc(100svh + ${(LEAD + STEP * (count - 1) + TAIL) * 100}svh)` }}
     >
-      <div className="shell">
-        <SplitReveal as="h2" className="t-2xl max-w-[16ch] text-balance">
-          From idea to impact. Six steps, one goal.
-        </SplitReveal>
+      <div className="sticky top-0 h-svh overflow-hidden">
+        <div className="js-inner relative h-full origin-top">
+          <div
+            className="js-track absolute inset-y-0 left-0 flex will-change-transform"
+            style={{ width: `${count * 100}%` }}
+            aria-hidden="true"
+          >
+            {stages.map((stage) => (
+              <div key={stage.index} className="relative h-full flex-1 overflow-hidden">
+                <div className="js-media absolute inset-y-0 -left-[20%] w-[140%] will-change-transform">
+                  <StageMedia stage={stage} />
+                </div>
+              </div>
+            ))}
+          </div>
 
-        <Framed className="js-rail mt-20">
-          <div className="relative">
-            <div className="relative mb-12 h-px w-full bg-[var(--rule)]">
-              <span className="js-progress absolute inset-0 block origin-left bg-white" />
+          <ProcessDim />
+
+          <div className={cx("relative flex h-full flex-col justify-between", PROCESS_FRAME)}>
+            <div className="flex items-start justify-between">
+              <h2 className={cx("js-title", TITLE_CLASS)}>{TITLE}</h2>
+              <p className="js-ui t-xl tabular-nums" aria-live="polite">
+                <span className="sr-only">Stage </span>
+                {active + 1}
+                <span aria-hidden="true">—</span>
+                <span className="sr-only"> of </span>
+                {count}
+              </p>
             </div>
 
-            <ol className="grid gap-x-6 gap-y-12 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
-              {stages.map((stage) => (
-                <li key={stage.index} className="js-stage">
-                  <GlassIcon name={stage.icon as GlassIconName} size={40} />
-                  <p className="t-label mt-6 text-mid tabular-nums">
-                    {stage.index}
-                  </p>
-                  <h3 className="t-lg mt-2">{stage.name}</h3>
-                </li>
-              ))}
-            </ol>
+            <div className="js-ui">
+              <div className="relative h-px w-full bg-white/25">
+                <span className="js-bar absolute inset-0 block origin-left bg-white" />
+              </div>
+              <div className="mt-6 grid">
+                {stages.map((stage, i) => (
+                  <StageCopy key={stage.index} stage={stage} active={i === active} />
+                ))}
+              </div>
+            </div>
           </div>
-        </Framed>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StageMedia({ stage }: { stage: Stage }) {
+  if (stage.media.video) {
+    return (
+      <video
+        className="h-full w-full object-cover"
+        src={stage.media.video}
+        poster={stage.media.poster}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+      />
+    );
+  }
+  return <Image src={stage.media.poster} alt="" fill sizes="140vw" className="object-cover" />;
+}
+
+/** Deliverables read as a list of chips, split from the PRD sentence. */
+function deliverables(stage: Stage) {
+  return stage.deliverable
+    .replace(/\.$/, "")
+    .split(/,\s*/)
+    .map((d) => d.charAt(0).toUpperCase() + d.slice(1));
+}
+
+function StageCopy({ stage, active }: { stage: Stage; active: boolean }) {
+  return (
+    <div
+      inert={!active}
+      className={cx(
+        "grid gap-6 [grid-area:1/1] md:grid-cols-2",
+        "transition-[opacity,transform,filter] duration-700 [transition-timing-function:var(--ease-power4)]",
+        active ? "translate-y-0 opacity-100 blur-0 delay-100" : "translate-y-5 opacity-0 blur-sm",
+      )}
+    >
+      <h3 className="t-lg uppercase">[ {stage.name} ]</h3>
+      <div>
+        <p className="t-md max-w-[46ch] text-white/90">{stage.experience}</p>
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+          {deliverables(stage).map((item) => (
+            <li key={item} className="t-lg font-light text-white/80">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function MethodList() {
+  return (
+    <section id="method" className="relative z-10 bg-black py-28">
+      <div className="shell">
+        <h2 className="t-2xl">{TITLE}</h2>
+        <ol className="mt-16 flex flex-col gap-16">
+          {stages.map((stage) => (
+            <li key={stage.index} className="border-t border-white/20 pt-6">
+              <StageCopy stage={stage} active />
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
