@@ -53,19 +53,18 @@ export type FooterColumn = {
   links: FooterLink[];
 };
 
-/** Sitemap columns for the frosted footer overlay. */
+/** Sitemap columns either side of the footer mark. */
 export const footerColumns: FooterColumn[] = [
   {
     heading: "Explore",
     links: [
-      { label: "Services", href: "/services" },
+      { label: "Services", href: "/#capability" },
       { label: "Work", href: "/work" },
     ],
   },
   {
     heading: "Company",
     links: [
-      { label: "About", href: "/about" },
       { label: site.cta.primary.label, href: site.cta.primary.href },
       { label: site.cta.partnership.label, href: site.cta.partnership.href },
     ],

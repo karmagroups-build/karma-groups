@@ -109,7 +109,30 @@ function StudioCarousel() {
       const dim = node.querySelector<HTMLElement>(".js-next-dim");
       if (!frame || !stage || !copy || !next || !dim) return;
       const last = items[items.length - 1];
+      const lastOutline = last?.querySelector<HTMLElement>(".js-frame-outline");
+      const lastImage = last?.querySelector<HTMLElement>(".js-frame-image");
       const vh = () => window.innerHeight;
+
+      // The expanding image sheds its frame as soon as it starts to grow: the
+      // outline fades, the gap inside it closes and both corner cuts flatten.
+      const strip = (k: number) => {
+        if (!lastOutline || !lastImage) return;
+        if (k <= 0) {
+          lastOutline.style.removeProperty("--line-color");
+          lastOutline.style.removeProperty("--cut");
+          lastOutline.style.padding = "";
+          lastImage.style.removeProperty("--cut");
+          return;
+        }
+        const keep = 1 - k;
+        lastOutline.style.setProperty(
+          "--line-color",
+          `color-mix(in oklab, currentColor ${(32 * keep).toFixed(1)}%, transparent)`,
+        );
+        lastOutline.style.setProperty("--cut", `${(2 * keep).toFixed(3)}rem`);
+        lastOutline.style.padding = `${(0.625 * keep).toFixed(3)}rem`;
+        lastImage.style.setProperty("--cut", `${(1.625 * keep).toFixed(3)}rem`);
+      };
       let big = bigTitleScale(next);
 
       // Tucked under the section above so it is uncovered rather than scrolled
@@ -121,6 +144,7 @@ function StudioCarousel() {
 
       const render = () => {
         const e = easeInOut(state.expand);
+        strip(Math.min(1, state.expand * 6));
         gsap.set(frame, {
           "--inset": state.settle * (1 - e),
           autoAlpha: 1 - state.fade,
@@ -209,6 +233,7 @@ function StudioCarousel() {
           t.kill();
         });
         quiet.kill();
+        strip(0);
         hideNav("studio", false);
         window.removeEventListener("resize", onResize);
         node.style.marginTop = "";
@@ -290,8 +315,8 @@ function ProjectCopy({ product, active }: { product: Product; active: boolean })
 function ProjectImage({ product }: { product: Product }) {
   if (!product.image) return null;
   return (
-    <div className="chamfer-outline p-2.5 text-white [--cut:2rem]">
-      <div className="chamfer-br relative aspect-[4/3] overflow-hidden bg-black [--cut:1.625rem]">
+    <div className="js-frame-outline chamfer-outline p-2.5 text-white [--cut:2rem]">
+      <div className="js-frame-image chamfer-br relative aspect-[4/3] overflow-hidden bg-black [--cut:1.625rem]">
         <Image
           src={product.image}
           alt=""

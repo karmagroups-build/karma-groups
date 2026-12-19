@@ -5,8 +5,9 @@ before this goes public.
 
 ## What was built
 
-Four routes (`/`, `/services`, `/work`, `/about`) plus
-`/privacy`, `/accessibility`, a custom 404, `sitemap.xml` and `robots.txt`.
+Two routes (`/`, `/work`) plus `/privacy`, `/accessibility`, a custom 404,
+`sitemap.xml` and `robots.txt`. `/about` redirects to `/` and `/services` to
+the services section of the homepage.
 Every route is statically prerendered. The only server work is the inquiry
 action.
 
