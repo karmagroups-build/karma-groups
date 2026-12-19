@@ -1,18 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Sora } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Shell } from "@/components/chrome/Shell";
 import { Footer } from "@/components/chrome/Footer";
 import { site } from "@/content/site";
 
 /**
- * Sora carries every type role. Weights stop at 500: the brand caps type at
- * medium, so no heavier face is loaded and synthesis is disabled in CSS.
+ * Satoshi (Fontshare) carries every type role, self-hosted because the CSP
+ * allows fonts from this origin only. Weights stop at 500: the brand caps type
+ * at medium, so no heavier face is loaded and synthesis is disabled in CSS.
  */
-const sora = Sora({
-  variable: "--font-sora",
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
+const satoshi = localFont({
+  variable: "--font-satoshi",
+  src: [
+    { path: "./fonts/Satoshi-Light.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/Satoshi-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Satoshi-Medium.woff2", weight: "500", style: "normal" },
+  ],
   display: "swap",
 });
 
@@ -56,11 +60,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sora.variable} antialiased`}>
+    <html lang="en" className={`${satoshi.variable} antialiased`}>
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-black"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-white focus:px-5 focus:py-3 focus:text-black"
         >
           Skip to content
         </a>

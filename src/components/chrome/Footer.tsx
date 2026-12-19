@@ -1,14 +1,8 @@
 import Link from "next/link";
-import { navigation, site } from "@/content/site";
-import { Marquee } from "@/components/fx/Marquee";
+import { footerColumns, site } from "@/content/site";
 import { SolarIcon } from "@/components/ui/Icon";
-import { KarmaMark } from "@/components/brand/KarmaMark";
-import { Rule } from "@/components/ui/Primitives";
-
-const legal = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Accessibility", href: "/accessibility" },
-];
+import { Marquee } from "@/components/fx/Marquee";
+import { ChromeMark } from "@/components/brand/ChromeMark";
 
 export async function Footer() {
   // Cached at build time: the copyright year is the only moving part, and
@@ -17,67 +11,72 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 overflow-hidden bg-black pt-24 text-white">
-      <Marquee text={site.slogan} className="py-6 text-light/12" speed={34} />
+    <footer className="relative z-10 isolate overflow-hidden bg-black text-white [--peek:clamp(9rem,24vh,16rem)]">
+      {/* The chrome mark sits on the glass's top edge: the upper half peeks
+          out in the clear, the lower half reads through the frost. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[calc(var(--peek)*2+var(--gutter))]">
+        <ChromeMark scale={2.8} yOffset={0.15} />
+      </div>
 
-      <div className="shell pb-10 pt-20">
-        <div className="grid gap-14 md:grid-cols-[auto_1fr_auto]">
-          <Link href="/" aria-label={`${site.brand} — home`} className="-m-2 block w-fit p-2">
-            <KarmaMark className="h-9 w-auto text-white" title={site.brand} />
-          </Link>
+      {/* Wordmark band at the bottom of the page, behind the glass. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0">
+        <Marquee text="KARMA STUDIOS" className="text-white/20" speed={40} />
+      </div>
 
-          <nav aria-label="Footer" className="md:justify-self-center">
-            <ul className="flex flex-wrap gap-x-10 gap-y-3">
-              {navigation.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    className="t-lg text-light underline-offset-8 transition-colors duration-300 hover:text-white hover:underline"
-                  >
-                    {item.label}
-                  </Link>
+      <div
+        className="relative z-[1]"
+        style={{ padding: "var(--gutter)", paddingTop: "calc(var(--peek) + var(--gutter))" }}
+      >
+        <div className="glass-panel px-8 py-12 md:px-12 md:py-16">
+          <nav aria-label="Footer">
+            <ul className="grid grid-cols-2 gap-x-10 gap-y-12 md:grid-cols-4 md:gap-x-12">
+              {footerColumns.map((column) => (
+                <li key={column.heading}>
+                  <p className="text-sm text-light">{column.heading}</p>
+                  <ul className="mt-5 flex flex-col gap-3">
+                    {column.links.map((item) => {
+                      const offsite =
+                        item.external ||
+                        item.href.startsWith("mailto:") ||
+                        item.href.startsWith("http");
+                      const className =
+                        "t-md text-white/85 transition-colors duration-300 hover:text-white";
+                      return (
+                        <li key={item.href + item.label}>
+                          {offsite ? (
+                            <a
+                              href={item.href}
+                              {...(item.external
+                                ? { target: "_blank", rel: "noopener noreferrer" }
+                                : {})}
+                              className={
+                                item.external
+                                  ? `inline-flex items-center gap-1.5 ${className}`
+                                  : className
+                              }
+                            >
+                              {item.label}
+                              {item.external && (
+                                <SolarIcon name="arrow-right-up-linear" size={12} />
+                              )}
+                            </a>
+                          ) : (
+                            <Link href={item.href} className={className}>
+                              {item.label}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <div className="flex flex-col gap-3 md:items-end">
-            <a
-              href={`mailto:${site.contacts.general}`}
-              className="t-lg inline-flex items-center gap-2 text-light underline-offset-4 transition-colors duration-300 hover:text-white hover:underline"
-            >
-              {site.contacts.general}
-            </a>
-            <a
-              href={site.contacts.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="t-lg inline-flex items-center gap-2 text-light underline-offset-4 transition-colors duration-300 hover:text-white hover:underline"
-            >
-              LinkedIn
-              <SolarIcon name="arrow-right-up-linear" size={14} />
-            </a>
-          </div>
-        </div>
-
-        <Rule className="my-10" />
-
-        <div className="flex flex-wrap items-center justify-between gap-5">
-          <p className="t-label text-mid">
+          <p className="mt-14 text-center text-sm text-light">
             © {year} {site.entity}
           </p>
-          <ul className="flex gap-8">
-            {legal.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="t-label text-mid transition-colors duration-300 hover:text-white"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </footer>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="KARMA">
+  <title>KARMA</title>
+  <rect width="512" height="512" fill="#000000"/>
+  <g transform="translate(76 120) scale(1.5517)" fill="#FFFFFF">
+    <path d="M0 0 H100 V175 H0 L37 87.5 Z"/>
+    <path d="M232 0 H132 V175 H232 L195 87.5 Z"/>
+  </g>
+</svg>

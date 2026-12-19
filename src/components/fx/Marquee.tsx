@@ -46,10 +46,9 @@ export function Marquee({
           <span
             key={i}
             aria-hidden={i > 0 ? "true" : undefined}
-            className="t-display flex shrink-0 items-center gap-10 whitespace-nowrap pr-10"
+            className="t-display shrink-0 whitespace-nowrap pr-[0.6em]"
           >
             {text}
-            <span aria-hidden="true" className="text-mid">/</span>
           </span>
         ))}
       </div>

@@ -57,10 +57,10 @@ export function InquiryForms() {
             aria-controls={`panel-${item.id}`}
             onClick={() => setTab(item.id)}
             className={cx(
-              "t-label rounded-full border px-5 py-3 transition-colors duration-300",
+              "btn t-label px-5 py-3 transition-colors duration-300",
               tab === item.id
-                ? "border-white bg-white text-black"
-                : "border-mid/40 text-light hover:border-light",
+                ? "bg-white text-black"
+                : "btn--outline text-light",
             )}
           >
             {item.label}

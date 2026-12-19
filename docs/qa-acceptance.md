@@ -5,7 +5,7 @@ not asserted from the source.
 
 | ID | Scenario | Status |
 | --- | --- | --- |
-| AC-01 | Homepage with animation disabled | **Pass.** Reduced motion skips the loader, the pins and the dissolve. Every beat is readable. |
+| AC-01 | Homepage with animation disabled | **Pass.** Reduced motion skips the loader and the pins, and the pixel reveal becomes two ordinary stacked sections so neither statement is lost. Every beat is readable. |
 | AC-02 | All six routes via navigation and deep link | **Pass.** No broken links; 404 is a real page. |
 | AC-03 | Service and product catalogues on a narrow screen | **Pass.** Checked at 390px. No clipping, no sideways scroll. |
 | AC-04 | Products with mixed stages | **Pass.** Nothing reads as launched. Ryde replaces Gbera. |

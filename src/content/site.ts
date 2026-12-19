@@ -24,9 +24,9 @@ export const site = {
     linkedin: "https://www.linkedin.com/company/karma-groups/",
   },
   cta: {
-    primary: { label: "Start a project", href: "/contact?intent=project" },
+    primary: { label: "Start a project", href: "mailto:karmagroups19@gmail.com" },
     secondary: { label: "Explore our work", href: "/work" },
-    partnership: { label: "Discuss a partnership", href: "/contact?intent=partnership" },
+    partnership: { label: "Discuss a partnership", href: "mailto:obioken.360@gmail.com" },
   },
 } as const;
 
@@ -37,7 +37,52 @@ export const navigation: NavItem[] = [
   { id: "products", label: "Products", href: "/products" },
   { id: "work", label: "Work", href: "/work" },
   { id: "about", label: "About", href: "/about" },
-  { id: "contact", label: "Contact", href: "/contact" },
+];
+
+export type FooterLink = {
+  label: string;
+  href: string;
+  external?: boolean;
+};
+
+export type FooterColumn = {
+  heading: string;
+  links: FooterLink[];
+};
+
+/** Sitemap columns for the frosted footer overlay. */
+export const footerColumns: FooterColumn[] = [
+  {
+    heading: "Explore",
+    links: [
+      { label: "Services", href: "/services" },
+      { label: "Products", href: "/products" },
+      { label: "Work", href: "/work" },
+    ],
+  },
+  {
+    heading: "Company",
+    links: [
+      { label: "About", href: "/about" },
+      { label: site.cta.primary.label, href: site.cta.primary.href },
+      { label: site.cta.partnership.label, href: site.cta.partnership.href },
+    ],
+  },
+  {
+    heading: "Connect",
+    links: [
+      { label: "LinkedIn", href: site.contacts.linkedin, external: true },
+      { label: "Email", href: `mailto:${site.contacts.general}` },
+      { label: "Partnerships", href: `mailto:${site.contacts.partnership}` },
+    ],
+  },
+  {
+    heading: "Legal",
+    links: [
+      { label: "Privacy", href: "/privacy" },
+      { label: "Accessibility", href: "/accessibility" },
+    ],
+  },
 ];
 
 /** Homepage beats, used by the scroll spy (PRD 5). */
@@ -46,7 +91,6 @@ export const homeBeats: NavItem[] = [
   { id: "belief", label: "Belief", href: "#belief" },
   { id: "capability", label: "Capability", href: "#capability" },
   { id: "studio", label: "Studio", href: "#studio" },
-  { id: "proof", label: "Proof", href: "#proof" },
   { id: "method", label: "Method", href: "#method" },
   { id: "people", label: "People", href: "#people" },
   { id: "invitation", label: "Invitation", href: "#invitation" },

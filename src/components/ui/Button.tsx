@@ -6,15 +6,20 @@ import { attachScramble } from "@/lib/scramble";
 import { SolarIcon } from "./Icon";
 import { cx } from "@/lib/utils";
 
-type Variant = "primary" | "ghost" | "inverse";
+type Variant = "primary" | "ghost";
 
+/**
+ * Near-square corners with the bottom-right one cut away, and a sheen that
+ * crosses on hover. The shape and the shimmer live in globals.css (`.btn`),
+ * because the slanted edge needs a clip-path and a gradient working together
+ * and neither survives being spelled out in utility classes.
+ */
 const BASE =
-  "group relative inline-flex items-center gap-3 rounded-full px-6 py-3.5 t-label transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-45";
+  "btn group inline-flex items-center gap-3 px-6 py-3.5 t-label transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-45";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-white text-black hover:bg-light",
-  ghost: "border border-current/35 text-current hover:border-current",
-  inverse: "bg-black text-white hover:bg-graphite",
+  ghost: "btn--outline text-current",
 };
 
 function useScrambleLabel() {
@@ -41,7 +46,10 @@ export function Button({
   const label = useScrambleLabel();
   return (
     <button className={cx(BASE, VARIANTS[variant], className)} {...props}>
-      <span ref={label}>{children}</span>
+      <Shimmer />
+      <span ref={label} className="relative">
+        {children}
+      </span>
       {icon && <Arrow />}
     </button>
   );
@@ -66,15 +74,22 @@ export function ButtonLink({
   const extra = external ? { target: "_blank", rel: "noopener noreferrer" } : {};
   return (
     <Link href={href} className={cx(BASE, VARIANTS[variant], className)} {...extra} {...props}>
-      <span ref={label}>{children}</span>
+      <Shimmer />
+      <span ref={label} className="relative">
+        {children}
+      </span>
       {icon && <Arrow external={external} />}
     </Link>
   );
 }
 
+function Shimmer() {
+  return <span aria-hidden="true" className="btn__shimmer" />;
+}
+
 function Arrow({ external }: { external?: boolean }) {
   return (
-    <span aria-hidden="true" className="relative block size-4 overflow-hidden">
+    <span aria-hidden="true" className="relative z-[1] block size-4 overflow-hidden">
       <span className="absolute inset-0 transition-transform duration-[340ms] [transition-timing-function:var(--ease-power4)] group-hover:translate-x-full">
         <SolarIcon name={external ? "arrow-right-up-linear" : "alt-arrow-right-linear"} size={16} />
       </span>

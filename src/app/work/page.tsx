@@ -27,7 +27,7 @@ export default function WorkPage() {
                 <article>
                   <div className="flex items-start justify-between gap-4">
                     <span className="t-label text-mid tabular-nums">{pad2(i + 1)}</span>
-                    <span className="t-label-sm rounded-full border border-mid/40 px-2.5 py-1.5 text-mid">
+                    <span className="t-label-sm border border-mid/40 px-2.5 py-1.5 text-mid">
                       {item.published ? "Published" : "Pending permission"}
                     </span>
                   </div>
@@ -41,7 +41,7 @@ export default function WorkPage() {
                     {item.disciplines.map((d) => (
                       <li
                         key={d}
-                        className="t-label-sm rounded-full border border-mid/35 px-2.5 py-1.5 text-mid"
+                        className="t-label-sm border border-mid/35 px-2.5 py-1.5 text-mid"
                       >
                         {d}
                       </li>

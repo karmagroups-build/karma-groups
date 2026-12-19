@@ -16,7 +16,7 @@ v1 (PRD §3.3).
 | Motion | GSAP + ScrollTrigger, Lenis for smooth scroll |
 | Validation | Zod v4, server-side authoritative |
 | Icons | `nucleo-glass` (large) + a generated Solar subset (small) |
-| Type | Sora, self-hosted via `next/font`, weights 300/400/500 only |
+| Type | Satoshi (Fontshare), self-hosted via `next/font/local`, weights 300/400/500 only |
 
 Every route is statically prerendered. The only server work is the inquiry
 action.

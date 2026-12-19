@@ -17,6 +17,11 @@ export function rateLimit(key: string): { ok: boolean; retryAfterSeconds: number
   const hit = buckets.get(key);
 
   if (!hit || hit.resetAt <= now) {
+    // Sweep expired buckets here rather than on a timer, so the map cannot
+    // grow without bound on a long-lived process.
+    for (const [k, v] of buckets) {
+      if (v.resetAt <= now) buckets.delete(k);
+    }
     buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });
     return { ok: true, retryAfterSeconds: 0 };
   }
@@ -26,12 +31,4 @@ export function rateLimit(key: string): { ok: boolean; retryAfterSeconds: number
     return { ok: false, retryAfterSeconds: Math.ceil((hit.resetAt - now) / 1000) };
   }
   return { ok: true, retryAfterSeconds: 0 };
-}
-
-/** Keeps the map from growing without bound on a long-lived process. */
-export function sweep(): void {
-  const now = Date.now();
-  for (const [key, hit] of buckets) {
-    if (hit.resetAt <= now) buckets.delete(key);
-  }
 }

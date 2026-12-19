@@ -1,88 +1,112 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
+import { setNavTheme, type NavTheme } from "@/lib/navTheme";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { cx } from "@/lib/utils";
 
-const COLS = 17;
-const ROWS = 9;
-const CELL = 68.3;
-const GAP = 1.01; // the reference leaves a sub-pixel seam between tiles
+const COLS = 16;
+const ROWS = 10;
+
+/** Share of a viewport, at the end of the hold, spent dissolving. */
+const DISSOLVE = 0.5;
 
 /**
- * Pixel dissolve between two sections.
+ * A surface that holds while you read it, then dissolves pixel by pixel into
+ * the section that follows. Adapted from React Bits' PixelTransition.
  *
- * The section pins, holds while you read it, then tiles the viewport in random
- * order with the colour of whatever comes next, and finally drops out — so the
- * next section is already behind the pixels when the pin releases.
+ * The surface is a grid of tiles rather than a background. The panel sticks
+ * to the viewport for `hold` viewport heights, and the section after it is
+ * pulled up underneath by one viewport height, so it rises behind the tiles
+ * and lands at the top of the screen just as the hold ends. In the last
+ * stretch the content fades and the tiles drop out in random order, so what
+ * shows through the holes is the next section itself. Scrolling back up
+ * rebuilds the surface tile by tile.
  *
- * Without scroll animation (reduced motion, or no JS) it is an ordinary
- * section: the tiles never become visible and nothing is pinned.
+ * Under reduced motion the tiles stay put and the sections stack normally.
  */
 export function PixelTransition({
+  id,
   children,
   className,
-  pixelClassName = "text-black",
-  id,
-  navbarTheme,
+  tileColor = "var(--color-white)",
+  navTheme = "light",
+  hold = 1.6,
 }: {
+  id?: string;
   children: ReactNode;
   className?: string;
-  /** Colour of the incoming section, applied to the tiles via currentColor. */
-  pixelClassName?: string;
-  id?: string;
-  navbarTheme?: "light" | "dark";
+  /** The surface colour, painted on the tiles. */
+  tileColor?: string;
+  /** Header theme while the surface is under it. */
+  navTheme?: NavTheme;
+  /** Viewport heights the panel stays pinned. */
+  hold?: number;
 }) {
   const root = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
 
   useGsap(
     () => {
       const node = root.current;
-      if (!node || prefersReducedMotion()) return;
+      if (!node) return;
 
-      const rects = node.querySelectorAll<SVGPathElement>(".js-pixel");
-      if (!rects.length) return;
+      if (prefersReducedMotion()) {
+        const band = ScrollTrigger.create({
+          trigger: node,
+          start: "top 72px",
+          end: "bottom 72px",
+          onToggle: (self) => setNavTheme(self.isActive ? navTheme : "dark"),
+        });
+        return () => {
+          band.kill();
+          setNavTheme("dark");
+        };
+      }
 
-      const mm = gsap.matchMedia();
-      mm.add(
-        { desktop: "(min-width: 768px)", mobile: "(max-width: 767px)" },
-        (ctx) => {
-          const { desktop } = ctx.conditions as { desktop: boolean };
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: node,
-              start: "top top",
-              end: "bottom top",
-              pin: true,
-              pinSpacing: false,
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          });
+      const panel = node.querySelector<HTMLElement>(".js-pt-panel");
+      const content = node.querySelector<HTMLElement>(".js-pt-content");
+      const pixels = node.querySelectorAll<HTMLElement>(".js-pixel");
 
-          // Hold for the first stretch, then dissolve. Tiles start hidden in
-          // the markup, so a page without JavaScript never sees them.
-          tl.to(
-            rects,
-            {
-              opacity: 1,
-              duration: 0.01,
-              stagger: { each: desktop ? 0.025 : 0.06, from: "random" },
-            },
-            desktop ? 9 : 11,
-          )
-            // Hold once every tile has landed, so the section is fully covered
-            // before it drops out. Without this the last tile is still a hole
-            // when the pin releases, and it flashes.
-            .to({}, { duration: 1.6 })
-            .set(node, { opacity: 0 });
+      node.style.marginBottom = "-100svh";
+
+      const dissolve = gsap.timeline({
+        scrollTrigger: {
+          trigger: node,
+          start: () => `bottom bottom+=${window.innerHeight * DISSOLVE}`,
+          end: "bottom bottom",
+          scrub: true,
+          invalidateOnRefresh: true,
         },
-      );
+      });
+      dissolve
+        .to(content, { opacity: 0, duration: 0.2, ease: "none" }, 0)
+        .to(
+          pixels,
+          { opacity: 0, duration: 0.001, stagger: { amount: 0.75, from: "random" } },
+          0.2,
+        )
+        .set(panel, { pointerEvents: "none" });
 
-      return () => mm.revert();
+      const band = ScrollTrigger.create({
+        trigger: node,
+        start: "top 72px",
+        end: () => `bottom bottom+=${window.innerHeight * DISSOLVE * 0.4}`,
+        invalidateOnRefresh: true,
+        onToggle: (self) => setNavTheme(self.isActive ? navTheme : "dark"),
+      });
+
+      return () => {
+        dissolve.scrollTrigger?.kill();
+        dissolve.kill();
+        band.kill();
+        node.style.marginBottom = "";
+        setNavTheme("dark");
+      };
     },
-    [],
+    [navTheme],
     root,
   );
 
@@ -90,31 +114,24 @@ export function PixelTransition({
     <section
       ref={root}
       id={id}
-      data-navbar-theme={navbarTheme}
-      className={cx("relative isolate flex min-h-svh flex-col justify-center overflow-hidden", className)}
+      className={cx("relative z-20", className)}
+      style={reduced ? undefined : { height: `calc(100svh + ${hold * 100}svh)` }}
     >
-      {children}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30">
-        <svg
-          preserveAspectRatio="none"
-          viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`}
-          className={cx("h-full w-full", pixelClassName)}
-          role="presentation"
+      <div className="js-pt-panel sticky top-0 h-svh overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 grid"
+          style={{
+            gridTemplateColumns: `repeat(${COLS}, 1fr)`,
+            gridTemplateRows: `repeat(${ROWS}, 1fr)`,
+          }}
         >
-          {Array.from({ length: ROWS }).flatMap((_, r) =>
-            Array.from({ length: COLS }).map((__, c) => (
-              <path
-                key={`${r}-${c}`}
-                className="js-pixel"
-                fill="currentColor"
-                style={{ opacity: 0 }}
-                d={`M${(c * CELL).toFixed(2)} ${(r * CELL).toFixed(2)}h${(CELL + GAP).toFixed(
-                  2,
-                )}v${(CELL + GAP).toFixed(2)}h-${(CELL + GAP).toFixed(2)}z`}
-              />
-            )),
-          )}
-        </svg>
+          {Array.from({ length: COLS * ROWS }).map((_, i) => (
+            // A hair of overlap so no seam shows between neighbouring tiles.
+            <div key={i} className="js-pixel -m-px" style={{ backgroundColor: tileColor }} />
+          ))}
+        </div>
+        <div className="js-pt-content relative h-full">{children}</div>
       </div>
     </section>
   );

@@ -10,9 +10,10 @@ Six routes (`/`, `/services`, `/products`, `/work`, `/about`, `/contact`) plus
 Every route is statically prerendered. The only server work is the inquiry
 action.
 
-The homepage runs the eight narrative beats from PRD §5 in order, with ids
-matching the scroll spy: `promise`, `belief`, `capability`, `studio`, `proof`,
-`method`, `people`, `invitation`.
+The homepage runs the narrative beats from PRD §5 in order, with ids
+matching the scroll spy: `promise`, `belief`, `capability`, `studio`,
+`method`, `people`, `invitation`. The `proof` beat is off the homepage; the
+case studies still live in `src/content` for `/work`.
 
 ## Deliberately not built
 
@@ -46,9 +47,11 @@ reading. Bahnschrift and Segoe UI are Windows system fonts and cannot be
 self-hosted without a licence; Mongrant's web licence is unconfirmed and even
 its spelling is disputed between Brand Guidelines 1.0 and 1.1.
 
-The site ships **Sora** across all three roles, self-hosted through
-`next/font`, at weights 300/400/500 only — type is never set heavier than
-medium. The technical-label role is Sora with wide tracking, uppercase and
+The site ships **Satoshi** (Fontshare, free for commercial use under the ITF
+Free Font License) across all three roles, self-hosted through
+`next/font/local` from `src/app/fonts/`, at weights 300/400/500 only — type is
+never set heavier than medium. The technical-label role is Satoshi with wide
+tracking, uppercase and
 tabular figures, which reads as the Bahnschrift role without the licence
 problem.
 

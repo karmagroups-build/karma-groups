@@ -1,27 +1,79 @@
+"use client";
+
+import { useRef } from "react";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { useGsap } from "@/lib/useGsap";
 import { PixelTransition } from "@/components/fx/PixelTransition";
-import { InteractiveGrid } from "@/components/fx/InteractiveGrid";
-import { SplitReveal } from "@/components/fx/SplitReveal";
+
+const LABEL = "This is KARMA";
+
+const STATEMENT =
+  "Precision-driven, people-centered and solution-oriented. Our technology agency and product studio takes ideas from a pitch deck to a product that works. Across product strategy, design, software engineering, quality assurance, AI and automation, security and the cloud. Somewhere between bold ambition and careful craft. How we work: Build bold. Design clean. Deliver fast. This is KARMA.";
 
 /**
  * Beat 02 — Belief.
  *
- * One statement on a light surface, under a cursor-reactive grid, pinned while
- * you read it and then dissolved pixel by pixel into the dark that follows.
+ * A white surface slides over the pinned hero with its top-right corner cut
+ * like the buttons. The paragraph reads itself in as you scroll, each word
+ * darkening from a pale grey to black, then the surface dissolves pixel by
+ * pixel into the services section rising underneath it.
+ *
+ * The label sits in the first line's indent as an inline block, so it shares
+ * the paragraph's left edge and baseline at every width.
  */
 export function Belief() {
-  return (
-    <PixelTransition
-      id="belief"
-      navbarTheme="light"
-      pixelClassName="text-black"
-      className="bg-smoke text-black"
-    >
-      <InteractiveGrid variant="light" />
+  const body = useRef<HTMLDivElement>(null);
 
-      <div className="shell relative z-10 py-28">
-        <SplitReveal as="h2" className="t-display max-w-[15ch] text-balance">
-          Your idea deserves more than a pitch deck.
-        </SplitReveal>
+  useGsap(
+    () => {
+      const node = body.current;
+      const section = node?.closest("section");
+      if (!node || !section || prefersReducedMotion()) return;
+
+      const tween = gsap.fromTo(
+        node.querySelectorAll<HTMLElement>(".js-word"),
+        { opacity: 0.14 },
+        {
+          opacity: 1,
+          ease: "none",
+          stagger: 0.12,
+          scrollTrigger: {
+            trigger: section,
+            start: "top 60%",
+            end: () => `+=${window.innerHeight * 1.2}`,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+      };
+    },
+    [],
+    body,
+  );
+
+  const words = STATEMENT.split(" ");
+
+  return (
+    <PixelTransition id="belief" className="chamfer-tr text-black">
+      <div ref={body} className="flex h-full items-center">
+        <div className="shell">
+          <p className="text-[clamp(1.6rem,3.4vw,3.3rem)] font-light leading-[1.14] tracking-[-0.02em]">
+            <span className="inline-block w-[clamp(7rem,15vw,15rem)] align-baseline text-[clamp(0.8rem,0.9vw,0.95rem)] font-normal tracking-normal text-graphite">
+              {LABEL}
+            </span>
+            {words.map((word, i) => (
+              <span key={i}>
+                <span className="js-word">{word}</span>
+                {i < words.length - 1 ? " " : null}
+              </span>
+            ))}
+          </p>
+        </div>
       </div>
     </PixelTransition>
   );

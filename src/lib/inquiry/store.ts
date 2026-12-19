@@ -1,5 +1,5 @@
 import "server-only";
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { Inquiry } from "./schema";
@@ -114,11 +114,4 @@ export async function persist(record: StoredRecord): Promise<StoreResult> {
   }
 
   return { ok: false, reason: "unconfigured" };
-}
-
-/** Constant-time comparison for the webhook secret, where a route needs it. */
-export function secretMatches(given: string, expected: string): boolean {
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
 }

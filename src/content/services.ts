@@ -10,6 +10,8 @@ export type Service = {
   /** Representative deliverable shown on the homepage card. */
   artifact: string;
   icon: string;
+  /** Homepage card image, under /public. Every image is 4:3 greyscale. */
+  image: string;
 };
 
 export const services: Service[] = [
@@ -26,6 +28,7 @@ export const services: Service[] = [
     ],
     artifact: "Approved UX direction",
     icon: "RulerPen",
+    image: "/services/product-strategy-design.jpg",
   },
   {
     slug: "software-engineering",
@@ -40,6 +43,7 @@ export const services: Service[] = [
     ],
     artifact: "Working increment",
     icon: "CodeEditor",
+    image: "/services/software-engineering.jpg",
   },
   {
     slug: "quality-assurance",
@@ -54,6 +58,7 @@ export const services: Service[] = [
     ],
     artifact: "Release readiness report",
     icon: "ClipboardCheck",
+    image: "/services/quality-assurance.jpg",
   },
   {
     slug: "ai-automation",
@@ -68,6 +73,7 @@ export const services: Service[] = [
     ],
     artifact: "Automated workflow",
     icon: "Bot2",
+    image: "/services/ai-automation.jpg",
   },
   {
     slug: "security-reliability",
@@ -82,6 +88,7 @@ export const services: Service[] = [
     ],
     artifact: "Risk review",
     icon: "GearKeyhole",
+    image: "/services/security-reliability.jpg",
   },
   {
     slug: "cloud-devops-support",
@@ -96,6 +103,7 @@ export const services: Service[] = [
     ],
     artifact: "Deployment and handover",
     icon: "CloudUpload",
+    image: "/services/cloud-devops-support.jpg",
   },
 ];
 

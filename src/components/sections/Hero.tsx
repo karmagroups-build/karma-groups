@@ -3,17 +3,18 @@
 import { useRef } from "react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
-import { ButtonLink } from "@/components/ui/Button";
-import { InteractiveGrid } from "@/components/fx/InteractiveGrid";
-import { MarkLattice } from "@/components/fx/MarkLattice";
+import ParticleRays from "@/components/fx/ParticleRays";
+import { ChromeMark } from "@/components/brand/ChromeMark";
 import { Noise } from "@/components/fx/Noise";
-import { site } from "@/content/site";
+
+const LINES = ["From your idea", "to a product that works."];
 
 /**
  * Beat 01 — Arrival.
  *
- * The promise and the primary action, and nothing else. The hero pins at the
- * top of the document and the next section scrolls over it, so the statement
+ * The chrome mark under a field of rays, and the promise in two lines at the
+ * bottom left. Each line rises out of its own mask. The hero pins at the top
+ * of the document and the next section scrolls over it, so the statement
  * stays put while the page arrives on top of it.
  *
  * Everything here is plain HTML and legible before a single tween runs.
@@ -26,20 +27,18 @@ export function Hero() {
       const node = root.current;
       if (!node || prefersReducedMotion()) return;
 
-      const tl = gsap.timeline({ delay: 0.1 });
-      tl.from(node.querySelectorAll<HTMLElement>(".js-hero-stagger"), {
-        yPercent: 70,
-        opacity: 0,
-        duration: 1.1,
+      const tl = gsap.timeline({ delay: 0.15 });
+      tl.from(node.querySelectorAll<HTMLElement>(".js-hero-line"), {
+        yPercent: 110,
+        duration: 1.15,
         ease: "power4.out",
-        stagger: 0.09,
+        stagger: 0.12,
       }).from(
         node.querySelector(".js-hero-art"),
         { opacity: 0, scale: 1.08, duration: 1.6, ease: "power3.out" },
         0,
       );
 
-      /* Pin, and let what follows slide over the top. */
       const pin = ScrollTrigger.create({
         trigger: node,
         start: "top top",
@@ -49,7 +48,6 @@ export function Hero() {
         invalidateOnRefresh: true,
       });
 
-      /* Settle back as it is covered, so the overlap reads as deliberate. */
       const settle = gsap.to(node.querySelector(".js-hero-inner"), {
         scale: 0.94,
         opacity: 0.25,
@@ -77,38 +75,40 @@ export function Hero() {
     <section
       ref={root}
       id="promise"
-      className="relative isolate z-0 flex min-h-svh flex-col justify-end overflow-hidden bg-black pb-16 pt-32"
+      className="relative isolate z-0 flex min-h-svh flex-col justify-end overflow-hidden bg-black pb-14 pt-32 md:pb-16"
     >
-      <InteractiveGrid variant="dark" className="opacity-50" />
-      <Noise opacity={0.05} />
-
-      <MarkLattice className="js-hero-art absolute right-[-14%] top-1/2 z-[1] h-[115vh] w-[78vw] -translate-y-1/2 text-white/80 md:right-[-6%] md:w-[52vw]" />
-
-      <div className="js-hero-inner shell relative z-[3] origin-bottom-left">
-        {/* Two lines on a wide screen; the measure is set so the second line
-            holds together rather than breaking into a third. */}
-        <h1 className="t-display max-w-[11ch] text-balance sm:max-w-[26ch]">
-          <span className="js-hero-stagger block">From your idea</span>
-          <span className="js-hero-stagger block">
-            to a product <span className="text-mid">that works.</span>
-          </span>
-        </h1>
-
-        <div className="js-hero-stagger mt-12 flex flex-wrap items-center gap-3">
-          <ButtonLink href={site.cta.primary.href}>{site.cta.primary.label}</ButtonLink>
-          <ButtonLink href={site.cta.secondary.href} variant="ghost">
-            {site.cta.secondary.label}
-          </ButtonLink>
-        </div>
+      <div className="absolute inset-0 z-0">
+        <ParticleRays
+          color="#c0c0be"
+          particleColor="#8d8d8b"
+          intensity={0.8}
+          spread={1.15}
+          length={1.05}
+          originX={0.5}
+          angle={0}
+          rayCount={12}
+          particleCount={12000}
+          sparkle={0.7}
+          rippleStrength={0.55}
+          intro
+        />
       </div>
 
-      {/* Scroll cue: a rule that fills, rather than a line of small print. */}
-      <span
-        aria-hidden="true"
-        className="absolute bottom-0 left-1/2 z-[3] h-16 w-px -translate-x-1/2 overflow-hidden bg-white/15"
-      >
-        <span className="block h-1/3 w-full animate-[scrollcue_2.4s_ease-in-out_infinite] bg-white" />
-      </span>
+      <div className="js-hero-art pointer-events-none absolute inset-x-0 top-[6%] z-[1] h-[56%] md:h-[60%]">
+        <ChromeMark />
+      </div>
+
+      <Noise opacity={0.04} />
+
+      <div className="js-hero-inner shell relative z-[3] origin-bottom-left">
+        <h1 className="t-display font-normal">
+          {LINES.map((line) => (
+            <span key={line} className="block overflow-hidden pb-[0.08em]">
+              <span className="js-hero-line block">{line}</span>
+            </span>
+          ))}
+        </h1>
+      </div>
     </section>
   );
 }

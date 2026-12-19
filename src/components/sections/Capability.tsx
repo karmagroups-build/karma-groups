@@ -1,19 +1,21 @@
 "use client";
 
-import Link from "next/link";
+import Image from "next/image";
 import { useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
-import { GlassIcon, SolarIcon, type GlassIconName } from "@/components/ui/Icon";
 import { SplitReveal } from "@/components/fx/SplitReveal";
 import { services } from "@/content/services";
 
 /**
  * Beat 03 — Capability.
  *
- * Six pillars on one rail, not six tiles. A spine runs the length of the list
- * and draws itself as the section arrives, so the disciplines read as a single
- * system. The detail lives on /services; here there is only the name.
+ * Six service cards on one horizontal track. The section pins and vertical
+ * scroll drives the track sideways; inside each card the image drifts the
+ * other way within its frame, so the photographs read as a layer behind the
+ * cards. Card and image both lose their bottom-right corner, like the buttons.
+ *
+ * Under reduced motion nothing pins: the track is a native horizontal scroller.
  */
 export function Capability() {
   const root = useRef<HTMLElement>(null);
@@ -21,26 +23,51 @@ export function Capability() {
   useGsap(
     () => {
       const node = root.current;
-      if (!node || prefersReducedMotion()) return;
+      const track = node?.querySelector<HTMLElement>(".js-track");
+      if (!node || !track || prefersReducedMotion()) return;
 
-      const spine = node.querySelector<HTMLElement>(".js-spine");
-      const rows = node.querySelectorAll<HTMLElement>(".js-pillar");
+      gsap.set(track, { overflowX: "visible" });
+      const distance = () => Math.max(0, track.scrollWidth - track.clientWidth);
 
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: node, start: "top 72%", once: true },
+      const slide = gsap.to(track, {
+        x: () => -distance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: node,
+          start: "top top",
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
       });
-      if (spine) {
-        tl.from(
-          spine,
-          { scaleY: 0, transformOrigin: "50% 0%", duration: 1.2, ease: "power3.inOut" },
-          0,
-        );
-      }
-      tl.from(rows, { opacity: 0, y: 26, duration: 0.7, ease: "power3.out", stagger: 0.08 }, 0.15);
+
+      const drifts = Array.from(node.querySelectorAll<HTMLElement>(".js-card")).map((card) =>
+        gsap.fromTo(
+          card.querySelector(".js-drift"),
+          { xPercent: 7 },
+          {
+            xPercent: -7,
+            ease: "none",
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: slide,
+              start: "left right",
+              end: "right left",
+              scrub: true,
+            },
+          },
+        ),
+      );
 
       return () => {
-        tl.scrollTrigger?.kill();
-        tl.kill();
+        drifts.forEach((t) => {
+          t.scrollTrigger?.kill();
+          t.kill();
+        });
+        slide.scrollTrigger?.kill();
+        slide.kill();
+        gsap.set(track, { clearProps: "overflowX,transform" });
       };
     },
     [],
@@ -48,44 +75,42 @@ export function Capability() {
   );
 
   return (
-    <section ref={root} id="capability" className="relative z-10 bg-black py-28 md:py-36">
+    <section
+      ref={root}
+      id="capability"
+      className="relative z-10 flex min-h-svh flex-col justify-center overflow-hidden bg-black py-24"
+    >
       <div className="shell">
         <SplitReveal as="h2" className="t-2xl max-w-[16ch] text-balance">
           From product direction to reliable release.
         </SplitReveal>
 
-        <div className="relative mt-20">
-          <span
-            aria-hidden="true"
-            className="js-spine absolute left-[1.9rem] top-0 hidden h-full w-px bg-[var(--rule-strong)] md:block"
-          />
+        <ul className="js-track mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-16 md:gap-5">
+          {services.map((service) => (
+            <li
+              key={service.slug}
+              className="js-card chamfer-br w-[min(82vw,24rem)] shrink-0 snap-start bg-graphite p-3 [--cut:1.75rem] md:w-[clamp(18rem,24vw,24rem)]"
+            >
+              <div className="chamfer-br relative aspect-[4/3] overflow-hidden bg-black [--cut:1.25rem]">
+                <div className="js-drift absolute inset-y-0 -left-[10%] w-[120%]">
+                  <Image
+                    src={service.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 768px) 32vw, 90vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
 
-          <ul>
-            {services.map((service) => (
-              <li key={service.slug} className="js-pillar relative">
-                <Link
-                  href={`/services#${service.slug}`}
-                  className="group flex items-center gap-6 border-t border-[var(--rule)] py-7 transition-colors duration-500 hover:border-light/60 focus-visible:border-light/60 md:gap-10"
-                >
-                  <span className="relative z-[1] grid size-16 shrink-0 place-items-center rounded-sm bg-graphite ring-1 ring-inset ring-white/10 transition-colors duration-500 group-hover:bg-white/10">
-                    <GlassIcon name={service.icon as GlassIconName} size={32} />
-                  </span>
-
-                  <span className="t-label hidden text-mid tabular-nums sm:block">
-                    {service.index}
-                  </span>
-
-                  <h3 className="t-xl flex-1">{service.name}</h3>
-
-                  <span className="shrink-0 text-mid transition-all duration-500 group-hover:translate-x-1 group-hover:text-white">
-                    <SolarIcon name="alt-arrow-right-linear" size={22} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <span aria-hidden="true" className="block border-t border-[var(--rule)]" />
-        </div>
+              <div className="px-2 pb-8 pt-6">
+                <p className="t-label text-mid tabular-nums">{service.index}</p>
+                <h3 className="t-lg mt-3">{service.name}</h3>
+                <p className="t-md mt-2 text-light">{service.capability}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
 import { useLenis } from "./SmoothScroll";
 import { KarmaMark } from "@/components/brand/KarmaMark";
@@ -99,21 +99,7 @@ export function SiteHeader() {
           "-=0.75",
         );
 
-      /* Sections on a light surface flip the navbar to ink. */
-      const triggers = gsap.utils
-        .toArray<HTMLElement>("[data-navbar-theme='light']")
-        .map((el) =>
-          ScrollTrigger.create({
-            trigger: el,
-            start: "top top+=72",
-            end: "bottom top+=72",
-            onToggle: ({ isActive }) =>
-              navNode.classList.toggle("is-on-light", isActive),
-          }),
-        );
-
       return () => {
-        triggers.forEach((t) => t.kill());
         openTl.current?.kill();
         logoTl.current?.kill();
       };
@@ -196,10 +182,11 @@ export function SiteHeader() {
       <header
         ref={navbar}
         className={cx(
-          "fixed inset-x-0 top-0",
+          // `js-navbar` is the hook for the light-surface rule in globals.css.
+          "js-navbar fixed inset-x-0 top-0 text-white",
           // The open menu is a white panel directly under the header, so the
           // controls have to become ink or they vanish into it.
-          open ? "text-black" : "text-white [&.is-on-light]:text-black",
+          open && "is-inverted",
         )}
         style={{ zIndex: "var(--z-nav)" }}
       >
@@ -218,7 +205,7 @@ export function SiteHeader() {
             <Link
               href={site.cta.primary.href}
               className={cx(
-                "t-label rounded-full border border-current/35 px-4 py-2.5 transition-all duration-300 hover:bg-white hover:text-black md:inline-block [.is-on-light_&]:hover:bg-black [.is-on-light_&]:hover:text-white",
+                "js-navbar-cta btn btn--outline t-label px-4 py-2.5 transition-all duration-300 md:inline-block",
                 open ? "pointer-events-none hidden opacity-0" : "hidden md:inline-block",
               )}
             >
@@ -233,7 +220,10 @@ export function SiteHeader() {
               }}
               aria-expanded={open}
               aria-controls="navmenu"
-              className="group flex items-center"
+              className={cx(
+                "group flex items-center transition-opacity duration-200",
+                open && "pointer-events-none opacity-0",
+              )}
             >
               <span className="relative grid size-10 place-items-center rounded-sm border border-current/35 transition-colors duration-300 group-hover:border-current">
                 <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
@@ -281,15 +271,27 @@ export function SiteHeader() {
       <div
         ref={menu}
         id="navmenu"
-        className="invisible fixed right-[max(3.125%-28px,16px)] top-5 w-[min(84vw,30rem)] opacity-0 md:top-6"
+        className="invisible fixed right-4 top-4 w-[min(88vw,30rem)] opacity-0 sm:right-6 sm:top-6 md:right-8 md:top-8"
         style={{ zIndex: "var(--z-menu)" }}
         inert={!open}
       >
         <nav
           aria-label="Main menu"
-          className="js-menu-panel origin-top-right rounded-[5px] border border-dashed border-mid/60 bg-white p-[var(--gutter)] text-black"
+          className="js-menu-panel relative origin-top-right rounded-[5px] border border-dashed border-mid/60 bg-white p-7 text-black md:p-9"
         >
-          <ul className="mb-12 mt-16 md:mt-20">
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="absolute right-7 top-7 grid size-10 place-items-center rounded-sm border border-black/20 transition-colors duration-300 hover:border-black md:right-9 md:top-9"
+          >
+            <span className="sr-only">Close menu</span>
+            <span aria-hidden="true" className="relative block size-4">
+              <span className="absolute left-0 top-1/2 block h-px w-full rotate-45 bg-current" />
+              <span className="absolute left-0 top-1/2 block h-px w-full -rotate-45 bg-current" />
+            </span>
+          </button>
+
+          <ul className="mb-10 mt-20 md:mt-24">
             {navigation.map((item, i) => (
               <li key={item.id} className="relative mb-2 overflow-hidden last:mb-0">
                 <Link
@@ -317,11 +319,23 @@ export function SiteHeader() {
             ))}
           </ul>
 
-          <div className="flex flex-col gap-3 border-t border-black/15 pt-8">
-            <MenuInfo value={site.contacts.general} href={`mailto:${site.contacts.general}`} />
-            <MenuInfo value={site.contacts.partnership} href={`mailto:${site.contacts.partnership}`} />
-            <MenuInfo value="LinkedIn" href={site.contacts.linkedin} external />
-          </div>
+          <ul className="flex items-center gap-3 border-t border-black/15 pt-7">
+            <MenuInfo
+              label={`Project enquiries — ${site.contacts.general}`}
+              href={`mailto:${site.contacts.general}`}
+            >
+              <SolarIcon name="letter-linear" size={20} />
+            </MenuInfo>
+            <MenuInfo
+              label={`Partnerships — ${site.contacts.partnership}`}
+              href={`mailto:${site.contacts.partnership}`}
+            >
+              <SolarIcon name="case-minimalistic-linear" size={20} />
+            </MenuInfo>
+            <MenuInfo label="KARMA on LinkedIn" href={site.contacts.linkedin} external>
+              <LinkedInGlyph />
+            </MenuInfo>
+          </ul>
         </nav>
       </div>
     </>
@@ -329,24 +343,37 @@ export function SiteHeader() {
 }
 
 function MenuInfo({
-  value,
+  label,
   href,
   external,
+  children,
 }: {
-  value: string;
+  /** The accessible name: the icon alone would not say where this goes. */
+  label: string;
   href: string;
   external?: boolean;
+  children: React.ReactNode;
 }) {
   return (
-    <div className="relative overflow-hidden">
+    <li className="relative overflow-hidden">
       <a
         href={href}
+        title={label}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="js-menu-info t-lg inline-flex items-center gap-2 opacity-60 underline-offset-4 transition-opacity duration-300 hover:opacity-100 hover:underline"
+        className="js-menu-info grid size-11 place-items-center rounded-sm border border-black/15 text-black/60 transition-colors duration-300 hover:border-black hover:text-black"
       >
-        {value}
-        {external && <SolarIcon name="arrow-right-up-linear" size={15} />}
+        <span className="sr-only">{label}</span>
+        {children}
       </a>
-    </div>
+    </li>
+  );
+}
+
+/** Brand glyph: Solar is not a brand set, so LinkedIn is drawn here. */
+function LinkedInGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+      <path d="M6.94 5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0ZM3.12 8.44h3.72V20H3.12V8.44Zm5.96 0h3.56v1.58h.05c.5-.9 1.7-1.85 3.5-1.85 3.74 0 4.43 2.3 4.43 5.3V20h-3.71v-5.76c0-1.37-.03-3.14-2-3.14-2 0-2.3 1.5-2.3 3.04V20H9.08V8.44Z" />
+    </svg>
   );
 }
