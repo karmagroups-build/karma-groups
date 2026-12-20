@@ -16,7 +16,24 @@ export const site = {
     "To shape the future of digital innovation by building exceptional talent, products, and technology that help businesses and communities grow.",
   philosophy: ["Precision-driven", "People-centered", "Solution-oriented"],
   slogan: "Build Bold. Design Clean. Deliver Fast.",
-  url: "https://karmagroups.com",
+  /** Homepage search title and description. */
+  seo: {
+    title: "KARMA Groups | Software Development, Product Engineering & AI",
+    description:
+      "KARMA Groups helps businesses and founders build reliable digital products through product strategy, UI/UX design, software engineering, quality assurance and AI automation.",
+  },
+  /**
+   * Shown under the contact buttons when set, e.g. "We reply within two
+   * working days." TODO(owner): fill in once the team commits to a time.
+   */
+  replyTime: "",
+  /**
+   * The address the site is actually served from. Canonicals, Open Graph,
+   * the sitemap and robots.txt all derive from it, so it must match the
+   * deployment. Set NEXT_PUBLIC_SITE_URL (no trailing slash) in Vercel once
+   * karmagroups.com points at this project.
+   */
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://karma-groups.vercel.app").replace(/\/+$/, ""),
   locale: "en",
   contacts: {
     general: "karmagroups19@gmail.com",

@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/sections/PageHeader";
 import { SolarIcon } from "@/components/ui/Icon";
 import { Rise } from "@/components/fx/SplitReveal";
 import { ButtonLink } from "@/components/ui/Button";
-import { cases, caseStructure } from "@/content/work";
+import { listedCases, caseStructure } from "@/content/work";
 import { site } from "@/content/site";
 import { shareMeta } from "@/lib/shareMeta";
 import { pad2 } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { pad2 } from "@/lib/utils";
 const description =
   "How KARMA publishes client work: exact scope, approved attribution and evidence we can show. Named references are available on request.";
 
-export const metadata: Metadata = shareMeta("Work — KARMA", description, "/work");
+export const metadata: Metadata = shareMeta("Work", description, "/work");
 
 export default function WorkPage() {
   return (
@@ -21,7 +21,7 @@ export default function WorkPage() {
       <section className="relative z-10 bg-black pb-24">
         <div className="shell">
           <div className="grid gap-px bg-white/10 md:grid-cols-2">
-            {cases.map((item, i) => (
+            {listedCases.map((item, i) => (
               <Rise key={item.slug} className="bg-black p-8 md:p-10">
                 <article>
                   <div className="flex items-start justify-between gap-4">

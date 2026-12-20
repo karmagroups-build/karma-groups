@@ -5,10 +5,10 @@ import { site } from "@/content/site";
 import { shareMeta } from "@/lib/shareMeta";
 
 const description =
-  "What KARMA Groups collects through the inquiry forms, why, how long we keep it, and how to ask us to change or delete it.";
+  "What KARMA Groups receives when you email us, why, how long we keep it, and how to ask us to change or delete it.";
 
 export const metadata: Metadata = {
-  ...shareMeta("Privacy notice — KARMA", description, "/privacy"),
+  ...shareMeta("Privacy notice", description, "/privacy"),
   robots: { index: true, follow: true },
 };
 
@@ -20,22 +20,22 @@ export default function PrivacyPage() {
       <section className="relative z-10 bg-black pb-28">
         <div className="shell">
           <Prose>
+            {/*
+              TODO(owner): leadership must approve this notice before launch, and
+              confirm the retention period, the named staff with inbox access and
+              the email provider. The text below describes what the site does today.
+            */}
             <p className="t-md">
-              <strong className="font-medium text-white">
-                This notice is pending approval by {site.entity} leadership.
-              </strong>{" "}
-              The practices described below are what the site implements today. The
-              retention period, the named staff with access and the service provider
-              are owner decisions and must be confirmed before public launch.
+              This site has no forms and no accounts. You contact us by email, so this
+              notice covers what you send us that way.
             </p>
 
             <h2>What we collect</h2>
             <p className="t-md">
-              Only what you type into an inquiry form: your name, your email address,
-              your organisation if you give one, the type of work you are asking
-              about, your message, and optionally an indicative budget, a timeframe or
-              a link. We also record the time of submission, which page you sent it
-              from, and a reference id.
+              Only what you choose to put in an email to us: usually your name, your
+              email address, your organisation and what you would like to build or
+              discuss. Our email provider also records the usual message details, such
+              as the time it was sent.
             </p>
 
             <h2>What we do not collect</h2>
@@ -56,18 +56,16 @@ export default function PrivacyPage() {
 
             <h2>Where it goes</h2>
             <p className="t-md">
-              The record is written to a private destination that only authorised
-              KARMA staff can open. It is never published, never listed publicly, and
-              never shared with anyone outside KARMA without your agreement. Access is
-              limited to the operations owner and the people handling your inquiry.
+              Your email arrives in a KARMA inbox that only authorised KARMA staff can
+              open. It is never published and never shared with anyone outside KARMA
+              without your agreement. Access is limited to the people handling your
+              enquiry.
             </p>
 
             <h2>How long we keep it</h2>
             <p className="t-md">
-              Until the conversation is closed and any resulting engagement has ended,
-              plus the period our agreement with you requires. The exact retention
-              period is being confirmed by leadership and will be stated here before
-              launch.
+              For as long as we need it to handle your enquiry and any engagement that
+              follows, plus any period our agreement with you requires.
             </p>
 
             <h2>Your rights</h2>
@@ -82,10 +80,9 @@ export default function PrivacyPage() {
 
             <h2>Security</h2>
             <p className="t-md">
-              The site is served over HTTPS. Submissions are validated on the server,
-              rate-limited, and written by a server process — no credential for the
-              inquiry store is ever present in your browser. Submissions are confirmed
-              to you only after the record has actually been stored.
+              The site is served over HTTPS and does not ask you to type personal
+              details into it. Email you send us is handled by our email provider and
+              read only by the people handling your enquiry.
             </p>
 
             <h2>Contact</h2>

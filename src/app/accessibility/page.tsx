@@ -7,7 +7,7 @@ import { shareMeta } from "@/lib/shareMeta";
 const description =
   "The accessibility target for karmagroups.com, what we have built against it, and how to tell us when we have got something wrong.";
 
-export const metadata: Metadata = shareMeta("Accessibility — KARMA", description, "/accessibility");
+export const metadata: Metadata = shareMeta("Accessibility", description, "/accessibility");
 
 export default function AccessibilityPage() {
   return (
