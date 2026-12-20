@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Local inquiry store (development fallback)
 .data/
+
+# share-card screenshot scratch
+/tmp-og/

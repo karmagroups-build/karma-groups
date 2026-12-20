@@ -13,9 +13,10 @@ export function OgCard({ wordmark }: { wordmark: string }) {
   return (
     <div
       id="og-card"
-      className="relative aspect-[1200/630] w-[min(1200px,calc(100vw-24px))] overflow-hidden bg-black p-[1cqw] text-white [container-type:inline-size]"
+      className="relative aspect-[1200/630] w-[min(1200px,calc(100vw-24px))] overflow-hidden bg-black text-white [container-type:inline-size]"
     >
-      <div className="chamfer-br relative h-full overflow-hidden bg-graphite [--cut:3cqw]">
+      {/* cqw resolves against an ancestor container, so the inset lives on this child. */}
+      <div className="chamfer-br absolute inset-[1cqw] overflow-hidden bg-graphite [--cut:3cqw]">
         <div className="absolute inset-0">
           <ParticleRays
             color="#c0c0be"

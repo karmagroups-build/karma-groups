@@ -30,10 +30,10 @@ export const site = {
   /**
    * The address the site is actually served from. Canonicals, Open Graph,
    * the sitemap and robots.txt all derive from it, so it must match the
-   * deployment. Set NEXT_PUBLIC_SITE_URL (no trailing slash) in Vercel once
-   * karmagroups.com points at this project.
+   * deployment. Defaults to the production domain; set NEXT_PUBLIC_SITE_URL
+   * (no trailing slash) to override it, e.g. for a preview deployment.
    */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://karma-groups.vercel.app").replace(/\/+$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://karmagroups.tech").replace(/\/+$/, ""),
   locale: "en",
   contacts: {
     general: "karmagroups19@gmail.com",

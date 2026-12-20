@@ -45,7 +45,10 @@ See `docs/website-audit-2026-12-20.md` for evidence.
 - **Contact addresses are personal Gmail accounts.** Swap for domain addresses
   in `src/content/site.ts` when they exist.
 - **Production domain.** `site.url` reads `NEXT_PUBLIC_SITE_URL` and defaults to
-  the Vercel URL. Set the variable when karmagroups.com points at this project.
+  `https://karmagroups.tech`. The domain must be attached to this Vercel project
+  (and its DNS pointed there) before launch, or canonicals and the sitemap will
+  name a URL this deployment does not serve. Set the variable only to override
+  the default, for example on a preview deployment.
 - **Reply time, team bios and LinkedIn links** have slots (`site.replyTime`,
   `bio`, `linkedin` in `people.ts`) and render only when filled.
 - **Lighthouse / axe** (AC-13) still not run.
