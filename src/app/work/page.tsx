@@ -5,14 +5,13 @@ import { Rise } from "@/components/fx/SplitReveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { cases, caseStructure } from "@/content/work";
 import { site } from "@/content/site";
+import { shareMeta } from "@/lib/shareMeta";
 import { pad2 } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description:
-    "How KARMA publishes client work: exact scope, approved attribution and evidence we can show. Named references are available on request.",
-  alternates: { canonical: "/work" },
-};
+const description =
+  "How KARMA publishes client work: exact scope, approved attribution and evidence we can show. Named references are available on request.";
+
+export const metadata: Metadata = shareMeta("Work — KARMA", description, "/work");
 
 export default function WorkPage() {
   return (

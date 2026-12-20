@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { Prose } from "@/components/sections/Prose";
 import { site } from "@/content/site";
+import { shareMeta } from "@/lib/shareMeta";
+
+const description =
+  "What KARMA Groups collects through the inquiry forms, why, how long we keep it, and how to ask us to change or delete it.";
 
 export const metadata: Metadata = {
-  title: "Privacy notice",
-  description:
-    "What KARMA Groups collects through the inquiry forms, why, how long we keep it, and how to ask us to change or delete it.",
-  alternates: { canonical: "/privacy" },
+  ...shareMeta("Privacy notice — KARMA", description, "/privacy"),
   robots: { index: true, follow: true },
 };
 

@@ -7,12 +7,13 @@ import { Partners } from "@/components/sections/Partners";
 import { People } from "@/components/sections/People";
 import { Invitation } from "@/components/sections/Invitation";
 import { site } from "@/content/site";
+import { shareMeta } from "@/lib/shareMeta";
 
-export const metadata = {
-  title: `${site.brand} — ${site.descriptor}`,
-  description: site.promise,
-  alternates: { canonical: "/" },
-};
+export const metadata = shareMeta(
+  `${site.brand} — ${site.descriptor}`,
+  site.promise,
+  "/",
+);
 
 /** PRD 05 — the narrative beats, in order. Proof is held back from the homepage. */
 export default function HomePage() {

@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { Prose } from "@/components/sections/Prose";
 import { site } from "@/content/site";
+import { shareMeta } from "@/lib/shareMeta";
 
-export const metadata: Metadata = {
-  title: "Accessibility",
-  description:
-    "The accessibility target for karmagroups.com, what we have built against it, and how to tell us when we have got something wrong.",
-  alternates: { canonical: "/accessibility" },
-};
+const description =
+  "The accessibility target for karmagroups.com, what we have built against it, and how to tell us when we have got something wrong.";
+
+export const metadata: Metadata = shareMeta("Accessibility — KARMA", description, "/accessibility");
 
 export default function AccessibilityPage() {
   return (
