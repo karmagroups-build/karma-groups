@@ -265,8 +265,8 @@ export function SiteHeader() {
             <Link
               href={site.cta.primary.href}
               className={cx(
-                "js-navbar-cta btn btn--outline t-label px-4 py-2.5 transition-all duration-300 md:inline-block",
-                open ? "pointer-events-none hidden opacity-0" : "hidden md:inline-block",
+                "js-navbar-cta btn btn--outline t-label inline-flex min-h-11 items-center px-3.5 transition-all duration-300 md:min-h-0 md:px-4 md:py-2.5",
+                open && "pointer-events-none hidden opacity-0",
               )}
             >
               {site.cta.primary.label}

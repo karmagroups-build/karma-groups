@@ -114,8 +114,10 @@ export const products: Product[] = [
       "A personal tutor that knows your child, with a weekly report built on evidence, not grades.",
   },
   {
-    slug: "nutriai",
-    name: "NutriAI",
+    // Formerly NutriAI. TODO(owner): add the ChopWise site as `url` once it is
+    // live, and swap the image for the new brand identity.
+    slug: "chopwise",
+    name: "ChopWise",
     problem:
       "Nutrition advice rarely fits Nigerian food, Nigerian bodies or a woman's cycle.",
     audience: "People managing how they eat, starting in Nigeria",
@@ -124,7 +126,8 @@ export const products: Product[] = [
     stageNote: "In development. Stage to confirm.",
     order: 6,
     published: true,
-    url: "https://nutri-ai-s8v9.vercel.app/",
+    // https://nutri-ai-s8v9.vercel.app/ returned 404 on 2026-12-20, so no
+    // "Visit" button is shown.
     image: "/images/projects/nutriai.jpg",
     tagline:
       "Cycle-aware meal plans, photo-based food scanning and a culturally fluent AI nutritionist.",
@@ -141,9 +144,11 @@ export const products: Product[] = [
     stageNote: "Waitlist open.",
     order: 7,
     published: true,
-    url: "https://gbera-waitlist.onrender.com/",
+    // https://gbera-waitlist.onrender.com/ returned 404 on 2026-12-20. Restore
+    // `url` once the waitlist is back up so the "Visit" button returns.
     image: "/images/projects/gbera.jpg",
-    tagline: "Join the waitlist for early access.",
+    // TODO(owner): replace with a one-line description of what Gbera does.
+    tagline: "Waitlist open for early access.",
   },
   {
     slug: "ryde",

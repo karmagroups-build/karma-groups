@@ -13,6 +13,11 @@ export type CaseStudy = {
   disciplines: string[];
   context: string;
   published: boolean;
+  /**
+   * Whether the entry appears on /work at all, even as "Client withheld".
+   * Entries held from public release entirely stay in the register only.
+   */
+  listed: boolean;
   releaseControl: string;
 };
 
@@ -26,6 +31,7 @@ export const cases: CaseStudy[] = [
     context:
       "A dispatch and service operation where a failed booking flow is a failed job.",
     published: false,
+    listed: true,
     releaseControl:
       "Verify contracting entity, permissible title and screenshots, and exact KARMA scope.",
   },
@@ -37,6 +43,7 @@ export const cases: CaseStudy[] = [
     disciplines: ["Quality Assurance", "Security review"],
     context: "A platform where regressions reach users faster than they are found.",
     published: false,
+    listed: true,
     releaseControl: "Verify organization attribution and publication permission.",
   },
   {
@@ -46,6 +53,7 @@ export const cases: CaseStudy[] = [
     disciplines: ["Software Engineering", "Product Strategy & Design"],
     context: "A pharmacy whose patients needed a clearer route to what they came for.",
     published: false,
+    listed: true,
     releaseControl: "Verify scope and live project assets.",
   },
   {
@@ -55,6 +63,7 @@ export const cases: CaseStudy[] = [
     disciplines: ["Quality Assurance", "Growth support"],
     context: "A marketplace balancing both sides of its ecosystem.",
     published: false,
+    listed: true,
     releaseControl:
       "Differentiate a personal staff role from a KARMA engagement before publishing.",
   },
@@ -65,11 +74,14 @@ export const cases: CaseStudy[] = [
     disciplines: ["Software Engineering"],
     context: "Held from public release entirely.",
     published: false,
+    listed: false,
     releaseControl:
       "Hold until claim, ownership and consent are confirmed (PRD 08).",
   },
 ];
 
+/** Entries shown on /work. */
+export const listedCases = cases.filter((c) => c.listed);
 export const publishedCases = cases.filter((c) => c.published);
 export const heldCases = cases.filter((c) => !c.published);
 

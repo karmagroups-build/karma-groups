@@ -79,6 +79,18 @@ export function People() {
                 <Portrait member={member} />
                 <h3 className="t-lg mt-5">{member.name}</h3>
                 <p className="t-md mt-1 text-light">{member.role}</p>
+                {member.bio && <p className="t-sm mt-3 max-w-[22rem] text-light">{member.bio}</p>}
+                {member.linkedin && (
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="t-sm mt-2 inline-flex min-h-11 items-center gap-1.5 text-white/85 underline-offset-4 hover:text-white hover:underline"
+                  >
+                    LinkedIn
+                    <span className="sr-only">profile of {member.name} (opens in a new tab)</span>
+                  </a>
+                )}
               </li>
             ))}
           </ul>
