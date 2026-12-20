@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { useGsap } from "@/lib/useGsap";
 import ParticleRays from "@/components/fx/ParticleRays";
@@ -137,9 +137,60 @@ export function Invitation() {
                 {site.cta.partnership.label}
               </ButtonLink>
             </div>
+
+            {/* For visitors with no mail app: the addresses, ready to copy. */}
+            <dl className="t-sm mt-8 grid max-w-xl gap-x-6 gap-y-1 text-light sm:grid-cols-[auto_1fr] sm:items-center md:mt-10">
+              <dt>Projects</dt>
+              <dd>
+                <CopyAddress address={site.contacts.general} />
+              </dd>
+              <dt className="mt-2 sm:mt-0">Partnerships</dt>
+              <dd>
+                <CopyAddress address={site.contacts.partnership} />
+              </dd>
+            </dl>
+            {site.replyTime && <p className="t-sm mt-4 text-light">{site.replyTime}</p>}
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/** An email address with a button that copies it, for when mailto goes nowhere. */
+function CopyAddress({ address }: { address: string }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+    } catch {
+      // Clipboard can be refused (insecure context, permissions); the
+      // address is still on screen to select by hand.
+    }
+  };
+
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-3">
+      <span className="select-all text-white">{address}</span>
+      <button
+        type="button"
+        onClick={copy}
+        className="inline-flex min-h-11 items-center underline underline-offset-4 transition-colors duration-300 hover:text-white"
+      >
+        {copied ? "Copied" : "Copy"}
+        <span className="sr-only"> {address}</span>
+      </button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? `${address} copied to clipboard` : ""}
+      </span>
+    </span>
   );
 }

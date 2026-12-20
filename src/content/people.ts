@@ -14,6 +14,10 @@ export type TeamMember = {
   photo?: string;
   /** Shown on the homepage team carousel, in register order. */
   featured?: boolean;
+  /** One or two sentences on what they own. Only the person's approved words. */
+  bio?: string;
+  /** Public LinkedIn profile, shown as a link under the role when set. */
+  linkedin?: string;
 };
 
 /*
@@ -24,7 +28,7 @@ export const team: TeamMember[] = [
   { name: "Obioma Ezeocha", role: "CEO", team: "Leadership", consent: true, featured: true },
   { name: "Omilabu Samuel", role: "Creative Director", team: "Marketing", consent: true, featured: true, photo: "/images/team/omilabu-samuel.jpg" },
   { name: "Oluwatunmise Ileri", role: "Executive Assistant", team: "Leadership", consent: true, featured: true, photo: "/images/team/oluwatunmise-ileri.jpg" },
-  { name: "Olusayo Kuti", role: "Human Resource", team: "Leadership", consent: true, featured: true, photo: "/images/team/olusayo-kuti.jpg" },
+  { name: "Olusayo Kuti", role: "Human Resources", team: "Leadership", consent: true, featured: true, photo: "/images/team/olusayo-kuti.jpg" },
   { name: "Jiwon Koh", role: "Marketing", team: "Marketing", consent: true, featured: true, photo: "/images/team/jiwon-koh.jpg" },
   { name: "Divine", role: "Designer", team: "Marketing", consent: true, featured: true, photo: "/images/team/divine.jpg" },
   { name: "Dele", role: "Design", team: "Marketing", consent: false },

@@ -8,7 +8,7 @@ not asserted from the source.
 | AC-01 | Homepage with animation disabled | **Pass.** Reduced motion skips the loader and the pins, and the pixel reveal becomes two ordinary stacked sections so neither statement is lost. Every beat is readable. |
 | AC-02 | All six routes via navigation and deep link | **Pass.** No broken links; 404 is a real page. |
 | AC-03 | Service and product catalogues on a narrow screen | **Pass.** Checked at 390px. No clipping, no sideways scroll. |
-| AC-04 | Products with mixed stages | **Pass.** Nothing reads as launched. Ryde replaces Gbera. |
+| AC-04 | Products with mixed stages | **Pass.** Nothing reads as launched. Gbera is listed (waitlist) alongside Ryde; NutriAI is now ChopWise. "Visit" buttons for ChopWise and Gbera are hidden until their sites stop returning 404 (2026-12-20). |
 | AC-05 | Valid project inquiry | **Pass.** One complete record stored; confirmation only after the write. |
 | AC-06 | Valid partnership inquiry | **Partial.** Same code path as AC-05 and type-checked, but not yet driven end to end in a browser. |
 | AC-07 | Missing field, invalid email, overlong text | **Pass.** Client guidance plus authoritative server validation; no invalid record. |
@@ -31,3 +31,21 @@ not asserted from the source.
   is not a measurement. Run Lighthouse against a real deployment.
 - **The partnership form and the failure path** need one manual pass each once
   a destination exists.
+
+## Open items after the 2026-12-20 audit
+
+See `docs/website-audit-2026-12-20.md` for evidence.
+
+- **Partner logos are placeholders.** The eight marks in `src/content/partners.ts`
+  are not real organisations. Kept on the homepage by owner decision; replace
+  them with approved partners before any public launch.
+- **Privacy notice needs leadership approval.** It now describes email-only
+  contact (there is no form on the site). Retention period, named staff with
+  inbox access and the email provider still need confirming.
+- **Contact addresses are personal Gmail accounts.** Swap for domain addresses
+  in `src/content/site.ts` when they exist.
+- **Production domain.** `site.url` reads `NEXT_PUBLIC_SITE_URL` and defaults to
+  the Vercel URL. Set the variable when karmagroups.com points at this project.
+- **Reply time, team bios and LinkedIn links** have slots (`site.replyTime`,
+  `bio`, `linkedin` in `people.ts`) and render only when filled.
+- **Lighthouse / axe** (AC-13) still not run.

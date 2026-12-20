@@ -47,11 +47,14 @@ function Columns({ columns, className }: { columns: FooterColumn[]; className?: 
       {columns.map((column) => (
         <div key={column.heading}>
           <p className="text-sm text-light">{column.heading}</p>
-          <ul className="mt-4 flex flex-col gap-2.5 md:mt-5 md:gap-3">
+          <ul className="mt-1 flex flex-col md:mt-3.5">
             {column.links.map((item) => {
               const offsite =
                 item.external || item.href.startsWith("mailto:") || item.href.startsWith("http");
-              const className = "text-sm text-white/85 transition-colors duration-300 hover:text-white";
+              // 44px tap targets below md; from md up the padding matches the old
+              // 20px line + 12px gap, so the desktop rhythm is unchanged.
+              const className =
+                "inline-block py-3 text-sm text-white/85 transition-colors duration-300 hover:text-white md:py-1.5";
               return (
                 <li key={item.href + item.label}>
                   {offsite ? (

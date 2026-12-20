@@ -11,7 +11,7 @@ const DIM = 0.14;
 const SOFT = 4;
 
 const STATEMENT =
-  "Precision-driven, people-centered and solution-oriented. Our technology agency and product studio takes ideas from a pitch deck to a product that works. Across product strategy, design, software engineering, quality assurance, AI and automation, security and the cloud. Somewhere between bold ambition and careful craft. How we work: Build bold. Design clean. Deliver fast. This is KARMA.";
+  "Precision-driven, people-centered and solution-oriented. We take ideas from a pitch deck to a product that works, across product strategy, design, software engineering, quality assurance, AI and automation, security and the cloud. Build bold. Design clean. Deliver fast.";
 
 /**
  * Beat 02 — Belief.
