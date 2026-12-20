@@ -42,7 +42,6 @@ export const metadata: Metadata = {
     siteName: site.entity,
     title: `${site.brand} — ${site.descriptor}`,
     description: site.promise,
-    url: site.url,
     locale: "en",
   },
   twitter: {
@@ -51,6 +50,17 @@ export const metadata: Metadata = {
     description: site.promise,
   },
   robots: { index: true, follow: true },
+};
+
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: site.entity,
+  url: site.url,
+  logo: `${site.url}/icon.svg`,
+  description: site.promise,
+  email: site.contacts.general,
+  sameAs: [site.contacts.linkedin],
 };
 
 export const viewport: Viewport = {
@@ -64,6 +74,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Extensions such as ColorZilla write attributes onto <body> before
           React hydrates; this only silences the mismatch on this one tag. */}
       <body suppressHydrationWarning>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-white focus:px-5 focus:py-3 focus:text-black"
