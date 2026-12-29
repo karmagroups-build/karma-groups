@@ -15,7 +15,8 @@ import { cx } from "@/lib/utils";
  * The first white surface since the belief statement. The process section
  * holds still while this one slides in over it from the right, its leading
  * edge cut on a slant that straightens as it lands, leaving only the
- * bottom-right corner cut. Eight logos on a hairline grid, four to a row.
+ * bottom-right corner cut. Logos sit on a hairline grid: five to a row on a
+ * wide screen, otherwise two, with an odd last one spanning both.
  *
  * The section is pulled up under the end of the process section by one
  * screen more than that section's tail, so the panel is already stuck to the
@@ -101,20 +102,24 @@ export function Partners() {
             The teams we build alongside.
           </h2>
 
-          <ul className="mt-14 grid grid-cols-2 gap-px border border-black/10 bg-black/10 md:mt-16 md:grid-cols-4">
+          <ul className="mt-14 grid grid-cols-2 gap-px border border-black/10 bg-black/10 md:mt-16 lg:grid-cols-5">
             {partners.map((partner) => (
               <li
                 key={partner.name}
-                className="js-reveal flex aspect-[3/2] items-center justify-center bg-white p-6 md:aspect-[16/10] md:p-8"
+                className="js-reveal flex aspect-[3/2] items-center justify-center bg-white p-6 md:aspect-[16/10] md:p-8 lg:aspect-[4/3] lg:p-6 max-lg:last:odd:col-span-2 max-lg:last:odd:aspect-[3/1]"
               >
-                <Image
-                  src={partner.logo}
-                  alt={partner.name}
-                  width={200}
-                  height={40}
-                  unoptimized
-                  className="h-6 w-auto opacity-70 transition-opacity duration-500 hover:opacity-100 md:h-8"
-                />
+                {partner.logo ? (
+                  <Image
+                    src={partner.logo}
+                    alt={partner.name}
+                    width={200}
+                    height={40}
+                    unoptimized
+                    className={cx("w-auto max-w-full object-contain", partner.size)}
+                  />
+                ) : (
+                  <span className="t-lg">{partner.name}</span>
+                )}
               </li>
             ))}
           </ul>

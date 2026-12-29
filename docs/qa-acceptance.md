@@ -36,16 +36,18 @@ not asserted from the source.
 
 See `docs/website-audit-2026-12-20.md` for evidence.
 
-- **Partner logos are placeholders.** The eight marks in `src/content/partners.ts`
-  are not real organisations. Kept on the homepage by owner decision; replace
-  them with approved partners before any public launch.
+- **Partner logos need written permission on file.** Confirm it for each entry in
+  `src/content/partners.ts`, especially NDPC (its mark carries the national coat
+  of arms) and Google Developer Groups.
+- **Interswitch shows as text** until its current official logo file is supplied.
 - **Privacy notice needs leadership approval.** It now describes email-only
   contact (there is no form on the site). Retention period, named staff with
   inbox access and the email provider still need confirming.
-- **Contact addresses are personal Gmail accounts.** Swap for domain addresses
-  in `src/content/site.ts` when they exist.
+- **Confirm both mailboxes receive mail** (`hello@` and `hello-admin@karmagroups.tech`)
+  before deploying.
 - **Production domain.** `site.url` reads `NEXT_PUBLIC_SITE_URL` and defaults to
-  the Vercel URL. Set the variable when karmagroups.com points at this project.
+  `https://www.karmagroups.tech` (the apex redirects there). Set the variable only
+  to override it, for example on a preview deployment.
 - **Reply time, team bios and LinkedIn links** have slots (`site.replyTime`,
   `bio`, `linkedin` in `people.ts`) and render only when filled.
 - **Lighthouse / axe** (AC-13) still not run.

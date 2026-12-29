@@ -1,23 +1,27 @@
 /**
  * Partner logos for the homepage grid.
  *
- * Every entry below is a placeholder mark, not a real organisation. Replace
- * each with a partner who has approved the use of their logo in writing, and
- * drop the SVG into /public/images/partners. Logos render in black on white,
- * so supply a single-colour SVG.
+ * List only organisations KARMA is building with and that have approved the use
+ * of their logo in writing. Logos show in their owners' official colours on
+ * white, so supply the dark or full-colour version and do not restyle it.
  */
 export type Partner = {
   name: string;
-  logo: string;
+  /** File in /public/images/partners. Without one, the name is set in type. */
+  logo?: string;
+  /** Height classes, tuned so wide wordmarks and square emblems look balanced. */
+  size?: string;
 };
 
 export const partners: Partner[] = [
-  { name: "Northwind", logo: "/images/partners/northwind.svg" },
-  { name: "Lumen", logo: "/images/partners/lumen.svg" },
-  { name: "Arcline", logo: "/images/partners/arcline.svg" },
-  { name: "Vertex Labs", logo: "/images/partners/vertex.svg" },
-  { name: "Halcyon", logo: "/images/partners/halcyon.svg" },
-  { name: "Meridian", logo: "/images/partners/meridian.svg" },
-  { name: "Juniper", logo: "/images/partners/juniper.svg" },
-  { name: "Corvid", logo: "/images/partners/corvid.svg" },
+  {
+    name: "Nigeria Data Protection Commission",
+    logo: "/images/partners/ndpc.png",
+    size: "h-16 md:h-20",
+  },
+  // TODO(owner): add Interswitch's current official logo file.
+  { name: "Interswitch" },
+  { name: "Whisper360", logo: "/images/partners/whisper360.svg", size: "h-7 md:h-9" },
+  { name: "AethexAI", logo: "/images/partners/aethexai.svg", size: "h-5 md:h-6" },
+  { name: "Google Developer Groups", logo: "/images/partners/gdg.svg", size: "h-4 md:h-5" },
 ];

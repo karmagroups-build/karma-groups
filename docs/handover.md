@@ -34,11 +34,11 @@ put personal data in URLs.
 | --- | --- |
 | Inquiry destination and operators | The form returns an honest error until `INQUIRY_WEBHOOK_URL` is set. It will not pretend to succeed. |
 | Retention period and named access | The privacy notice currently says the period is being confirmed. That is accurate but not shippable. |
-| Contact addresses | `karmagroups19@gmail.com` and `obioken.360@gmail.com` are carried from PRD §10.6 and need re-confirmation. |
-| Final domain | `site.url` in `src/content/site.ts` is a placeholder and drives canonicals, sitemap and Open Graph. |
+| Contact addresses | `hello@karmagroups.tech` and `hello-admin@karmagroups.tech`. Confirm both mailboxes receive mail. |
+| Final domain | `https://www.karmagroups.tech`, set as the default for `site.url` in `src/content/site.ts`. |
 | Product stage sign-off | Eight initiatives are published, three are held. Stellara, NutriAI and Gbera carry provisional stage notes, and Gbera's copy is a placeholder. See `src/content/products.ts`. |
-| Partner logos | All eight in `src/content/partners.ts` are placeholder marks. Replace them with partners who have approved logo use in writing. |
-| Team consent | The six homepage team members are marked `consent: true` because their photos and roles were supplied for the site. Confirm each has approved this in writing. Obioma Ezeocha's photo is still to come. |
+| Partner logos | Confirm written permission for each entry in `src/content/partners.ts`. Interswitch still needs its logo file. |
+| Team consent | The nine homepage team members are marked `consent: true`. Confirm each has approved this in writing. Photos are still to come for Obioma Ezeocha, Emmanuel Dele, Murewa Abiodun and Oludinmu Joshua. |
 | Process videos | Only the first stage has a video (a generated demo). The rest show stills until clips are added in `src/content/method.ts`. |
 | Case permissions | No case is published. Every one reads "Client withheld". |
 | Team and advisor consent | Nobody is named. Everyone appears by role, advisors not at all. |
