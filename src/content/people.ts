@@ -30,17 +30,18 @@ export const team: TeamMember[] = [
   { name: "Oluwatunmise Ileri", role: "Executive Assistant", team: "Leadership", consent: true, featured: true, photo: "/images/team/oluwatunmise-ileri.jpg" },
   { name: "Olusayo Kuti", role: "Human Resources", team: "Leadership", consent: true, featured: true, photo: "/images/team/olusayo-kuti.jpg" },
   { name: "Jiwon Koh", role: "Marketing", team: "Marketing", consent: true, featured: true, photo: "/images/team/jiwon-koh.jpg" },
-  { name: "Divine", role: "Designer", team: "Marketing", consent: true, featured: true, photo: "/images/team/divine.jpg" },
-  { name: "Dele", role: "Design", team: "Marketing", consent: false },
+  { name: "Divine Adeniji", role: "Designer", team: "Marketing", consent: true, featured: true, photo: "/images/team/divine.jpg" },
+  { name: "Emmanuel Dele", role: "Designer", team: "Marketing", consent: true, featured: true },
   { name: "Eren", role: "Design", team: "Marketing", consent: false },
   { name: "Poju", role: "Brand Design", team: "Marketing", consent: false },
+  { name: "Murewa Abiodun", role: "Design Engineer", team: "Product and Engineering", consent: true, featured: true },
+  { name: "Oludinmu Joshua", role: "Software Developer", team: "Product and Engineering", consent: true, featured: true },
   { name: "Adebayo", role: "Lead Engineer", team: "Product and Engineering", consent: false },
   { name: "Cybersmith", role: "Design Engineer", team: "Product and Engineering", consent: false },
   { name: "Prosper", role: "Backend Engineer", team: "Product and Engineering", consent: false },
   { name: "Wave", role: "Senior Engineer", team: "Product and Engineering", consent: false },
   { name: "Tofunmi", role: "UI/UX Designer", team: "Product and Engineering", consent: false },
   { name: "Doyin", role: "UI/UX Designer", team: "Product and Engineering", consent: false },
-  { name: "Joshua", role: "Software Engineer", team: "Product and Engineering", consent: false },
 ];
 
 export const featuredTeam = team.filter((m) => m.featured && m.consent);

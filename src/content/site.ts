@@ -3,6 +3,9 @@
  * Verified contacts are gated: destinations must be re-confirmed by the
  * product owner before deployment (PRD 10.6), so they live in one place.
  */
+const generalEmail = "hello@karmagroups.tech";
+const partnershipEmail = "hello-admin@karmagroups.tech";
+
 export const site = {
   entity: "KARMA Groups",
   brand: "KARMA",
@@ -30,20 +33,20 @@ export const site = {
   /**
    * The address the site is actually served from. Canonicals, Open Graph,
    * the sitemap and robots.txt all derive from it, so it must match the
-   * deployment. Set NEXT_PUBLIC_SITE_URL (no trailing slash) in Vercel once
-   * karmagroups.com points at this project.
+   * deployment. Defaults to the production domain; set NEXT_PUBLIC_SITE_URL
+   * (no trailing slash) to override it, e.g. for a preview deployment.
    */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://karma-groups.vercel.app").replace(/\/+$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.karmagroups.tech").replace(/\/+$/, ""),
   locale: "en",
   contacts: {
-    general: "karmagroups19@gmail.com",
-    partnership: "obioken.360@gmail.com",
+    general: generalEmail,
+    partnership: partnershipEmail,
     linkedin: "https://www.linkedin.com/company/karma-groups/",
   },
   cta: {
-    primary: { label: "Start a project", href: "mailto:karmagroups19@gmail.com" },
+    primary: { label: "Start a project", href: `mailto:${generalEmail}` },
     secondary: { label: "Explore our work", href: "/work" },
-    partnership: { label: "Discuss a partnership", href: "mailto:obioken.360@gmail.com" },
+    partnership: { label: "Discuss a partnership", href: `mailto:${partnershipEmail}` },
   },
 } as const;
 
